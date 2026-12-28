@@ -1,562 +1,597 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GymTracker">
-<meta name="theme-color" content="#1a2151">
-<title>GymTracker - Stefano</title>
-<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#16324a">
+<title>GymTracker</title>
+<link rel="icon" href="logo-192.png">
+<link rel="apple-touch-icon" href="logo-192.png">
 <link rel="manifest" href="manifest.json">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f3f4f7;min-height:100vh;color:#1c1d21;}
-button{cursor:pointer;font-family:inherit;}
-input,textarea{font-family:inherit;}
-#app{max-width:560px;margin:0 auto;}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#eceeed,#101417);--card:light-dark(#fff,#1b2126);--ink:light-dark(#14191d,#f0f3f4);
+  --soft:light-dark(#566067,#a3aeb5);--line:light-dark(#d9dddc,#303940);--field:light-dark(#f3f5f4,#252d33);
+  --ball:#d8ee3c;--up:light-dark(#1c6b3a,#7fd6a0);--down:light-dark(#9a3412,#f5a678);
+  --num:'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;
+}
+[data-tab=A]{--court:#1d5b8c;--deep:#16324a;--tint:light-dark(#1d5b8c,#8cc3ec)}
+[data-tab=B]{--court:#b0472a;--deep:#5c2415;--tint:light-dark(#a43f24,#f2a58c)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Barlow,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:560px;margin:0 auto}
+
+header{background:var(--court);color:#fff;position:relative;overflow:hidden}
+header svg{position:absolute;top:66px;right:0;bottom:0;width:42%;height:calc(100% - 66px);opacity:.4}
+header .wrap{position:relative;padding:14px 16px 18px}
+.top{display:flex;align-items:center;gap:10px}
+.top img{width:44px;height:44px;border-radius:12px;display:block}
+.top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+.ghost{min-height:44px;padding:0 13px;flex:none;border-radius:12px;background:rgb(0 0 0/.24);color:#fff;font-weight:700;font-size:15px}
+h1{font:600 46px/1 var(--num);margin-top:18px}
+header p{font-size:15px;margin-top:4px}
+
+.bar{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff}
+.bar .wrap{display:flex;align-items:center;gap:8px;padding:8px 16px}
+.tab{flex:1;height:44px;border-radius:12px;font:600 21px/1 var(--num);color:#fff;background:rgb(255 255 255/.12)}
+.tab[aria-pressed=true]{background:#fff;color:var(--deep)}
+.count{font:600 26px/1 var(--num);min-width:64px;text-align:right}
+.track{height:5px;background:rgb(255 255 255/.18)}
+.track i{display:block;height:100%;background:var(--ball);transition:width .25s}
+
+main{padding:16px 12px 32px}
+.sec{display:flex;gap:10px;align-items:baseline;margin:22px 4px 8px}
+.sec:first-child{margin-top:4px}
+.sec h2{font-size:17px}
+.sec span{color:var(--soft);font-size:14px}
+.mob{margin:0 4px 10px;font-size:15px;color:var(--soft)}
+.mob button{color:var(--tint);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+
+.card{background:var(--card);border-radius:16px;margin-bottom:8px}
+.group{background:var(--card);border-radius:16px;margin-bottom:8px;overflow:hidden}
+.group .card{margin:0;border-radius:0}
+.group .card+.card{border-top:1px solid var(--line)}
+.group>p{padding:10px 14px 0;font-size:14px;font-weight:700;color:var(--tint)}
+.row{display:flex;align-items:stretch}
+.chk{width:62px;flex:none;display:grid;place-items:center}
+.chk i{width:36px;height:36px;border-radius:50%;border:2.5px solid light-dark(#aab3b8,#5d6a73);display:grid;place-items:center}
+.chk svg{width:22px;height:22px;opacity:0}
+.done .chk i{background:var(--ball);border-color:var(--ball)}
+.done .chk svg{opacity:1}
+.main{flex:1;min-width:0;text-align:left;padding:12px 0}
+.main h3{font-size:17px;line-height:1.25}
+.sum{font:600 27px/1.15 var(--num);margin-top:3px;display:flex;flex-wrap:wrap;column-gap:14px}
+.sum .kg{color:var(--tint)}
+.sum small{font-size:18px}
+.meta{font-size:14px;color:var(--soft);margin-top:2px}
+.note{font-size:14px;margin-top:3px;overflow-wrap:anywhere}
+.hint{font-size:14px;font-weight:700;margin-top:3px;color:var(--up)}
+.hint.dn{color:var(--down)}
+.done .main{opacity:.62}
+.how{width:56px;flex:none;display:grid;place-items:center;align-self:center;height:56px;font-size:14px;font-weight:700;color:var(--tint)}
+.how span{width:34px;height:34px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-size:18px}
+
+.edit{border-top:1px solid var(--line);padding:12px 14px 14px;display:grid;gap:10px}
+.f{display:flex;align-items:center;gap:8px}
+.f>label{flex:1;min-width:0;font-size:15px}
+.f>label small{display:block;color:var(--soft);font-size:13px}
+.st{width:50px;height:48px;border-radius:12px;background:var(--field);font:600 28px/1 var(--num);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.v{width:84px;height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);text-align:center;font:600 25px/1 var(--num)}
+.link{color:var(--tint);font-weight:700;font-size:15px;min-height:44px;text-align:left}
+.links{display:flex;flex-wrap:wrap;column-gap:20px}
+.next{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.next span{flex:1 0 100%;font-size:15px}
+.next button{flex:1;min-height:44px;border-radius:12px;background:var(--field);font-size:15px;font-weight:700}
+.next [aria-pressed=true]{background:var(--court);color:#fff}
+textarea,.txt{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px}
+.big{width:100%;min-height:56px;border-radius:16px;background:var(--court);color:#fff;font-weight:700;font-size:18px;margin-top:14px;padding:8px 16px}
+.big.alt{background:var(--field);color:var(--ink)}
+.sub{text-align:center;color:var(--soft);font-size:14px;margin-top:8px}
+
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:90dvh;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:rgb(8 12 15/.62)}
+.head{position:sticky;top:0;background:var(--card);display:flex;align-items:center;gap:10px;padding:14px 12px 10px 20px;z-index:1}
+.head h2{flex:1;font:600 29px/1.1 var(--num)}
+.x{width:48px;height:48px;border-radius:50%;background:var(--field);font-size:22px}
+.body{padding:4px 20px 32px}
+.body h3{font-size:17px;margin:20px 0 8px}
+.body ol,.body ul{margin:0;padding-left:22px}
+.body li{margin-bottom:7px}
+.body p+p{margin-top:8px}
+.vid{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 14px;margin-top:8px;border-radius:14px;background:var(--field);color:var(--ink);text-decoration:none;font-weight:700}
+.vid svg{width:30px;flex:none}
+.vid small{display:block;font-weight:500;color:var(--soft)}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;min-height:46px;border-radius:12px;background:var(--field);font-weight:700}
+.seg [aria-pressed=true]{background:var(--court);color:#fff}
+details{border-top:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 0;min-height:56px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary .k{width:34px;height:34px;border-radius:10px;background:var(--field);display:grid;place-items:center;font:600 21px/1 var(--num)}
+summary div{flex:1;min-width:0}
+summary small{display:block;color:var(--soft);font-size:14px}
+summary .n{font:600 21px/1 var(--num)}
+.it{display:flex;gap:12px;justify-content:space-between;padding:6px 0;font-size:15px}
+.it b{font:600 19px/1.2 var(--num);text-align:right;flex:none;max-width:60%}
+.ch{display:block;font:700 14px/1.3 Barlow,sans-serif;color:var(--up)}
+.ch.dn{color:var(--down)}
+.off{color:var(--soft);font-size:14px;padding:6px 0}
+#toast{position:fixed;inset:auto 12px 18px;width:auto;max-width:536px;margin:0 auto;border:0;background:#14191d;color:#fff;border-radius:14px;padding:14px 16px;align-items:center;gap:12px;z-index:9;box-shadow:0 6px 24px rgb(0 0 0/.35)}
+#toast:popover-open{display:flex}
+#toast span{flex:1}
+#toast button{color:var(--ball);font-weight:700;min-height:44px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<script>const GYMICON='./icon-192.png';</script>
 </head>
-<body>
-<div id="app"></div>
-<div id="modal-root"></div>
-<div id="install-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#122845;color:white;padding:14px 16px;z-index:300;box-shadow:0 -4px 20px rgba(0,0,0,.3)">
-  <div style="display:flex;align-items:center;gap:12px;max-width:560px;margin:0 auto">
-    <img id="install-icon" style="width:44px;height:44px;border-radius:10px;flex-shrink:0" alt="icon">
-    <div style="flex:1">
-      <div style="font-weight:800;font-size:14px">Installa GymTracker</div>
-      <div style="font-size:11px;opacity:.75;margin-top:2px">Aggiungilo alla home screen</div>
-    </div>
-    <button id="btn-install" style="background:#f4c430;color:#122845;border:none;border-radius:10px;padding:8px 14px;font-weight:800;font-size:13px;flex-shrink:0">Installa</button>
-    <button id="btn-dismiss" style="background:none;border:none;color:rgba(255,255,255,.6);font-size:22px;flex-shrink:0;padding:0 4px;line-height:1">&times;</button>
+<body data-tab="A">
+<header>
+  <svg viewBox="0 0 170 104" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M20 110 52 14H180M37 58H180M112 110 118 58"/></svg>
+  <div class="wrap">
+    <div class="top"><img src="logo-192.png" alt=""><b>GymTracker</b>
+      <button class="ghost" data-act="hist">Storico</button>
+      <button class="ghost" data-act="menu" aria-label="Copia dei dati e installazione">Altro</button></div>
+    <h1 id="title"></h1><p id="subtitle"></p>
   </div>
-</div>
-<script>// -- DATA --
-const WK = {
-  A:{name:"WORKOUT A",label:"PUSH",sub:"Petto - Spalle - Tricipiti",
-    ex:[
-      {id:"a2",name:"Panca Inclinata Manubri",s:"3",r:"10-12",rec:"1'",w:"12+12",note:"Petto alto (priorità estetica). Gomiti a 45°, movimento controllato"},
-      {id:"a8",name:"Panca Piana Bilanciere",s:"3",r:"8-10",rec:"1'15\"",w:"40",note:"NUOVO. Scapole strette, bilanciere allo sterno. Parti leggero e aggiusta il peso"},
-      {id:"a3",name:"Pec Fly (Macchina)",s:"3",r:"12-15",rec:"1'",w:"52",note:"Isolamento petto: strizza e allunga. Non bloccare i gomiti"},
-      {id:"a9",name:"Arnold Press",s:"3",r:"10-12",rec:"1'",w:"10+10",note:"NUOVO. Ruota i manubri mentre sali. Non inarcare la schiena"},
-      {id:"a10",name:"Alzate Laterali ai Cavi",s:"3",r:"12-15",rec:"1'",w:"",note:"NUOVO. Un cavo per lato (ok anche a palestra piena). ↔ Abbina con Push Down"},
-      {id:"a6",name:"Push Down Bar",s:"3",r:"12",rec:"1'",w:"22.5",note:"Gomiti fermi ai fianchi. ↔ Abbina con Alzate ai Cavi"},
-      {id:"a7",name:"French Press EZ-Bar",s:"3",r:"10-12",rec:"1'",w:"7.5+7.5",note:"Omeri verticali e fermi"},
-    ],
-    abs:[
-      {id:"a_p",name:"Plank",s:"3",r:'60"',w:"",note:"Corpo in linea, addome attivo"},
-      {id:"a_c",name:"Crunch",s:"3",r:"40 reps",w:"",note:"Controllo, non tirare il collo"},
-    ]},
-  B:{name:"WORKOUT B",label:"PULL",sub:"Schiena - Bicipiti - Rotatori",
-    ex:[
-      {id:"b1",name:"Lat Machine Avanti",s:"3",r:"8-10",rec:"1'",w:"43",note:"Tira con la schiena, non con le braccia"},
-      {id:"b8",name:"Rematore Manubrio (un braccio)",s:"3",r:"10-12",rec:"1'",w:"16",note:"NUOVO. Ginocchio e mano sulla panca, schiena piatta. Tira il gomito al fianco"},
-      {id:"b3",name:"Pulley / Rematore",s:"3",r:"10-12",rec:"1'",w:"43",note:"Schiena dritta, tira all'ombelico"},
-      {id:"b4",name:"Hyperextension con Peso",s:"3",r:"12",rec:"1'",w:"10",note:"Contrai i glutei in cima, non iperestendere"},
-      {id:"b5",name:"Face Pull Corda",s:"3",r:"12-15",rec:"1'",w:"22.5",note:"Prioritario spalla da tennis (rotatori). ↔ Abbina con Curl"},
-      {id:"b9",name:"Curl su Panca Inclinata",s:"3",r:"10-12",rec:"1'",w:"8+8",note:"NUOVO. Schienale 45-60°, braccia dietro il corpo: bicipite allungato. ↔ Abbina con Face Pull"},
-      {id:"b7",name:"Curl Hammer Manubri",s:"3",r:"12",rec:"1'",w:"12+12",note:"Polso neutro, gomito fisso"},
-    ],
-    abs:[
-      {id:"b_pl",name:"Plank Laterale",s:"3",r:'40" per lato',w:"",note:"Corpo dritto, no cedimenti laterali"},
-      {id:"b_ci",name:"Crunch Inverse",s:"3",r:"30 reps",w:"",note:"Lento, non usare lo slancio"},
-    ]},
-  C:{name:"WORKOUT C",label:"LEGS",sub:"Gambe - Glutei - Core",
-    ex:[
-      {id:"c_mob",name:"Mobilità Anca/Caviglia",s:"1",r:"5 min",rec:"-",w:"",nokg:true,note:"NUOVO. Riscaldamento che sblocca la discesa: affondi mobili, squat profondo a corpo libero, caviglie al muro"},
-      {id:"c1",name:"Squat Multipower",s:"3",r:"10",rec:"1'15\"",w:"25+25",note:"Scendi PIÙ in basso e controllato: lavora la mobilità. Schiena neutra"},
-      {id:"c7",name:"Stacco Rumeno Manubri",s:"3",r:"10-12",rec:"1'15\"",w:"12+12",note:"NUOVO. Sedere INDIETRO, gambe quasi dritte, schiena piatta. Senti tirare dietro le cosce"},
-      {id:"c3",name:"Leg Curl (Seduto)",s:"3",r:"10-12",rec:"1'",w:"57",note:"Discesa MOLTO lenta (femorali). ↔ Abbina con Leg Extension"},
-      {id:"c4",name:"Leg Extension",s:"3",r:"12-15",rec:"1'",w:"50",note:"Contrazione finale tenuta 1\", non rimbalzare. ↔ Abbina con Leg Curl"},
-      {id:"c8",name:"Affondi Bulgari",s:"3",r:"10/gamba",rec:"1'",w:"8+8",note:"NUOVO. Piede dietro sulla panca. Scendi profondo e controllato: glutei + mobilità"},
-      {id:"c6",name:"Calf 45°",s:"3",r:"15",rec:"1'",w:"35",note:"Range completo, non rimbalzare in basso"},
-    ],
-    abs:[
-      {id:"c_cr",name:"Crunch",s:"3",r:"40 reps",w:"",note:"Controllo, non tirare il collo"},
-      {id:"c_cb",name:"Crunch Bike",s:"3",r:"MAX (30+30)",w:"",note:"Rotazione controllata, non velocità"},
-    ]},
+</header>
+<div class="bar"><div class="wrap">
+  <button class="tab" data-act="tab" data-t="A">Scheda A</button>
+  <button class="tab" data-act="tab" data-t="B">Scheda B</button>
+  <div class="count" id="count" aria-live="polite"></div>
+</div><div class="track"><i id="prog"></i></div></div>
+<main class="wrap" id="list"></main>
+<dialog id="sheet"></dialog>
+<dialog id="ask"></dialog>
+<div id="toast" role="status" popover="manual"></div>
+<script>
+'use strict';
+// ---------------------------------------------------------------- ESERCIZI
+// u: 'r' ripetizioni, 's' secondi. w: 'pair' = peso per parte (14+14), 'one' = peso unico, assente = corpo libero.
+// w0: peso di partenza della scheda nuova. from: da quale vecchio esercizio riprendere il peso già salvato sul telefono.
+const EX={
+ a_p:{n:'Plank',u:'s',s:3,r:60,rec:"1'",m:'Addome',
+  d:['Appoggia avambracci e punte dei piedi, gomiti sotto le spalle.','Stringi glutei e addome: testa, schiena e talloni sulla stessa linea.','Respira normalmente fino alla fine del tempo.'],
+  e:['Il sedere sale o la pancia cede verso il basso.','Trattenere il fiato.'],
+  t:'Un tronco fermo trasmette la spinta delle gambe al braccio.',v:[['Is-7PPaBcsM','Project inVictus']]},
+ b_ci:{n:'Crunch inverso',u:'r',s:3,r:15,lo:15,hi:15,rec:"1'",m:'Addome, parte bassa',
+  d:['Sdraiato, braccia lungo i fianchi, ginocchia piegate e piedi sollevati.','Porta le ginocchia verso il petto arrotolando il bacino, finché si stacca da terra.','Torna giù piano senza far toccare i piedi.'],
+  e:['Darsi lo slancio con le gambe.','Muovere solo le gambe: è il bacino che deve arrotolarsi.'],
+  t:'Tiene stabile il bacino negli scatti e nei cambi di direzione.',v:[['NcjNbLiTUlE','Project inVictus']]},
+ c1:{n:'Squat multipower',u:'r',s:2,r:8,lo:8,hi:10,rec:"1'",w:'pair',st:2.5,w0:'20+20',m:'Cosce e glutei',
+  d:['Bilanciere sulla parte alta della schiena, non sul collo. Piedi larghi come le spalle, un po’ più avanti del bilanciere.','Scendi piano piegando ginocchia e anche, schiena dritta.','Scendi fin dove la schiena resta ferma, poi spingi con tutto il piede.'],
+  e:['Le ginocchia cadono verso l’interno.','Il bacino si arrotola in fondo: fermati un po’ prima.'],
+  t:'Forza per abbassarti sulle palle basse e ripartire.',v:[['ziKSr4CKvf4','IAFSTORE']],alt:'x_squat'},
+ a2:{n:'Panca inclinata manubri',u:'r',s:3,r:10,lo:8,hi:12,rec:"2'",w:'pair',st:2,m:'Petto alto',
+  d:['Schienale a 30-45 gradi, scapole strette contro la panca.','Parti coi manubri ai lati del petto, gomiti a metà strada tra fianchi e spalle.','Spingi in alto e scendi piano, contando due secondi.'],
+  e:['Schienale troppo verticale: lavora la spalla al posto del petto.','Gomiti larghi in linea con le spalle.'],
+  t:'Spinta per servizio e smash.',v:[['iKRv8OOtwAs','Distensioni 2 manubri panca inclinata']],alt:'x_push_up'},
+ b8:{n:'Rematore manubrio',u:'r',s:3,r:10,lo:8,hi:12,rec:"2'",side:'per lato',w:'one',st:2,m:'Schiena',
+  d:['Una mano e un ginocchio sulla panca, schiena piatta come un tavolo.','Con l’altra mano tira il manubrio verso il fianco, gomito vicino al corpo.','Scendi piano fino a braccio disteso, senza ruotare il busto.'],
+  e:['Girare il busto per aiutarsi.','Tirare verso la spalla: il manubrio va verso il fianco.'],
+  t:'Una schiena forte frena il braccio dopo il colpo.',v:[['9eJhwYzoDa0','Tutorial rematore con manubrio']]},
+ a3:{n:'Pec fly (petto)',u:'r',s:2,r:10,lo:10,hi:12,rec:"1'",w:'one',st:1,m:'Petto',
+  d:['Seduto, schiena appoggiata, maniglie all’altezza del petto.','Gomiti appena piegati: chiudi le braccia davanti a te come in un abbraccio.','Fermati un attimo, poi riapri piano.'],
+  e:['Aprire troppo dietro la linea delle spalle.','Staccare la schiena per spingere di più.'],
+  t:'È il gesto di chiusura del dritto.',v:[['vvju9SrnAQg','Pectoral machine']],alt:'x_push'},
+ c3:{n:'Leg curl',u:'r',s:2,r:10,lo:10,hi:12,rec:"1'",w:'one',st:1,w0:'45',m:'Dietro le cosce',
+  d:['Regola lo schienale: il ginocchio va in linea col perno della macchina.','Piega le ginocchia portando i talloni sotto di te.','Torna su molto lentamente: è la parte che conta di più.'],
+  e:['Lasciar tornare il peso di colpo.','Alzare il sedere dal sedile.'],
+  t:'Protegge dagli strappi negli scatti.',v:[['B2ACk4e_i58','Pietro Leva']],alt:'x_bridge'},
+ b5:{n:'Face pull',u:'r',s:2,r:12,lo:12,hi:15,rec:"1'",w:'one',st:2.25,m:'Dietro la spalla',
+  tip:'Per ora scegli un peso più leggero del solito, finché la posizione non è sicura.',
+  d:['Corda all’altezza del viso, peso leggero. Afferra i capi e fai un passo indietro.','Tira verso gli occhi aprendo i gomiti di lato e separando le mani.','Finisci con le mani più indietro dei gomiti, come se mostrassi i bicipiti. Fermati un secondo.','Torna avanti piano, senza farti trascinare.'],
+  e:['Troppo peso: finisci per tirare di schiena e inarcarti.','Gomiti bassi e vicini al corpo: diventa un rematore.'],
+  t:'Il più utile per il servizio: rinforza i muscoli che frenano la spalla.',v:[['Slfl02uVPSo','Luca Vassoi, con l’elastico: il gesto è lo stesso'],['yZQ8YEkvfh8','GianxFit, cavo alto o elastico']],alt:'x_face'},
+ n_curl:{n:'Curl manubri',u:'r',s:2,r:10,lo:10,hi:12,rec:'-',w:'pair',st:2,from:'b9',m:'Bicipiti',
+  d:['In piedi accanto al cavo, manubri ai fianchi, palmi in avanti.','Piega i gomiti e porta su i manubri, gomiti fermi ai fianchi.','Scendi piano fino a braccia distese.'],
+  e:['Dondolare con la schiena.','Portare avanti i gomiti.'],
+  t:'Aiuta il gomito a reggere i colpi pesanti.',v:[['1Qp04kK-k6U','Umberto Miletto']]},
+ a6:{n:'Push down',u:'r',s:2,r:10,lo:10,hi:12,rec:"1'",w:'one',st:2.25,m:'Tricipiti',
+  d:['Cavo alto con la barra, gomiti incollati ai fianchi.','Spingi la barra in giù fino a braccia distese.','Risali piano fermandoti quando gli avambracci superano di poco l’orizzontale.'],
+  e:['I gomiti si staccano dai fianchi.','Piegarsi sulla barra per usare il peso del corpo.'],
+  t:'Distende il braccio nel finale del servizio.',v:[['z-GYsUm3f9c','Project inVictus']],alt:'x_close'},
+ b_pl:{n:'Plank laterale',u:'s',s:3,r:40,side:'per lato',rec:"1'",m:'Fianchi e addome',
+  d:['Su un fianco, gomito sotto la spalla, piedi uno sull’altro.','Alza il bacino: corpo dritto dalla testa ai piedi.','Tieni, poi cambia lato. Troppo duro? Appoggia il ginocchio sotto.'],
+  e:['Il fianco scende verso terra.','La spalla si chiude verso l’orecchio.'],
+  t:'Allena i muscoli che ruotano e frenano il busto.',v:[['9U5Ce6ivAIo','Alberto Zaetta']]},
+ a_c:{n:'Crunch',u:'r',s:3,r:15,lo:15,hi:20,rec:"1'",m:'Addome',
+  d:['Sdraiato, ginocchia piegate, mani leggere dietro la testa.','Stacca solo le scapole, soffiando fuori l’aria.','Scendi piano, senza rilassarti del tutto a terra.'],
+  e:['Tirare il collo con le mani.','Salire fino a sedersi.'],
+  t:'Protegge la schiena quando ti inarchi al servizio.',v:[['Iep9ffXKQHw','Mattia Babetto']]},
+ c7:{n:'Stacco rumeno manubri',u:'r',s:2,r:8,lo:8,hi:10,rec:"1'",w:'pair',st:2,w0:'10+10',m:'Dietro le cosce e glutei',
+  d:['In piedi, manubri davanti alle cosce, ginocchia appena piegate.','Manda il sedere indietro, come per chiudere una porta. I manubri scorrono vicino alle gambe.','Quando senti tirare dietro le cosce, torna su stringendo i glutei.'],
+  e:['Curvare la schiena.','Piegare le ginocchia come in uno squat.'],
+  t:'Forza per scattare e frenare.',v:[['avFCLVJB0xs','Lorenzo Serra']],alt:'x_rdl'},
+ a8:{n:'Panca piana bilanciere',u:'r',s:3,r:10,lo:8,hi:12,rec:"2'",w:'pair',st:1.25,m:'Petto',
+  d:['Sdraiato, occhi sotto il bilanciere, scapole strette, piedi ben a terra.','Porta il bilanciere a metà petto, gomiti non troppo larghi.','Spingi in alto senza rimbalzare sul petto.'],
+  e:['Gomiti larghi in linea con le spalle.','Sollevare il sedere dalla panca.'],
+  t:'Forza di spinta. Se sei al limite, fatti assistere.',v:[['NtWbQxbg84s','Panca piana: tutorial ed esecuzione']],alt:'a1'},
+ b1:{n:'Lat machine',u:'r',s:3,r:10,lo:8,hi:12,rec:"2'",w:'one',st:1,m:'Schiena',
+  d:['Blocca bene le cosce, presa poco più larga delle spalle.','Petto alto: tira la barra verso la parte alta del petto, portando i gomiti giù.','Risali piano fino a braccia quasi distese.'],
+  e:['Tirare la barra dietro la testa.','Buttarsi indietro col busto.'],
+  t:'I dorsali accelerano il braccio nel servizio.',v:[['P8QKoy5sjv8','Project inVictus']],alt:'x_pull'},
+ b2:{n:'Lat machine presa stretta',u:'r',s:2,r:10,lo:10,hi:12,rec:"1'",w:'one',st:1,w0:'35',m:'Schiena',
+  d:['Stessa macchina, cambia solo l’attacco: triangolo, palmi che si guardano.','Tira verso il petto, gomiti vicini ai fianchi.','Risali piano sentendo la schiena che si allunga.'],
+  e:['Dondolare col busto.','Tirare solo con le braccia.'],
+  t:'Presa più comoda per gomito e spalla.',v:[['8xflYuoblL4','dariobbpt']],alt:'b8'},
+ c5:{n:'Affondi indietro',u:'r',s:2,r:8,lo:8,hi:8,side:'per gamba',rec:"1'",w:'pair',st:2,w0:'',m:'Cosce e glutei',
+  d:['In piedi, fai un passo indietro con una gamba.','Scendi in verticale finché il ginocchio dietro sfiora terra.','Torna su spingendo col piede davanti.'],
+  e:['Il ginocchio davanti cade verso l’interno.','Passo troppo corto: perdi l’equilibrio.'],
+  t:'È il recupero su una palla corta, al rallentatore.',v:[['xqDEEo4ylWY','Affondi indietro']]},
+ a10:{n:'Alzate laterali ai cavi',u:'r',s:2,r:12,lo:12,hi:15,side:'per lato',rec:"1'",w:'one',st:2.25,m:'Spalla',
+  d:['Di fianco al cavo, carrucola in basso. Prendi la maniglia con la mano più lontana.','Alza il braccio di lato, gomito appena piegato, fino all’altezza della spalla.','Scendi piano, resistendo al cavo.'],
+  e:['Salire oltre la spalla.','Dondolare col busto: abbassa il peso.'],
+  t:'Tienile leggere: per il servizio conta di più il face pull.',v:[['Hq9eGPlXZe0','WKT fitness tv']],alt:'a5'},
+ b7:{n:'Curl hammer',u:'r',s:2,r:10,lo:10,hi:12,rec:'-',w:'pair',st:2,m:'Bicipiti e avambracci',
+  d:['In piedi accanto al cavo, manubri ai fianchi, palmi che si guardano, come se impugnassi un martello.','Piega i gomiti senza ruotare i polsi.','Scendi piano.'],
+  e:['Ruotare i polsi durante la salita.','Dondolare con la schiena.'],
+  t:'Rinforza l’avambraccio, utile per la presa.',v:[['BYbrKx9D65Q','Curl manubri con presa a martello']]},
+ // --- riserve per quando l'attrezzo è occupato: pesi e ripetizioni restano separati
+ x_squat:{n:'Squat lento a corpo libero',u:'r',s:2,r:12,rec:"1'",m:'Cosce e glutei',d:['Piedi larghi come le spalle, braccia avanti.','Scendi in quattro secondi, fermati un secondo in basso.','Risali spingendo con tutto il piede.'],e:['Alzare i talloni.']},
+ x_push_up:{n:'Piegamenti, piedi rialzati',u:'r',s:3,r:10,rec:"2'",m:'Petto alto',d:['Piedi su una panca, mani a terra poco più larghe delle spalle.','Corpo dritto, scendi col petto verso terra.','Spingi fino a braccia distese.'],e:['La pancia cede verso il basso.']},
+ x_push:{n:'Piegamenti',u:'r',s:2,r:12,rec:"1'",m:'Petto',d:['Mani poco più larghe delle spalle, corpo dritto.','Scendi col petto quasi a terra.','Spingi fino a braccia distese.'],e:['Gomiti troppo larghi.']},
+ x_bridge:{n:'Ponte su una gamba',u:'r',s:2,r:10,side:'per gamba',rec:"1'",m:'Dietro le cosce e glutei',d:['Sdraiato, un piede a terra e l’altra gamba sollevata.','Alza il bacino spingendo col tallone.','Scendi piano senza appoggiarti del tutto.'],e:['Inarcare la schiena per salire di più.']},
+ x_face:{n:'Face pull con elastico',u:'r',s:2,r:15,rec:"1'",m:'Dietro la spalla',d:['Elastico fissato all’altezza del viso.','Tira verso gli occhi aprendo i gomiti.','Finisci con le mani più indietro dei gomiti.'],e:['Elastico troppo duro.'],v:[['Slfl02uVPSo','Luca Vassoi']]},
+ x_close:{n:'Piegamenti stretti',u:'r',s:2,r:8,rec:"1'",m:'Tricipiti',d:['Mani larghe quanto le spalle, gomiti vicini al corpo.','Scendi piano. Troppo duro? Appoggia le ginocchia.','Spingi fino a braccia distese.'],e:['Aprire i gomiti.']},
+ x_rdl:{n:'Stacco rumeno su una gamba',u:'r',s:2,r:8,side:'per gamba',rec:"1'",m:'Dietro le cosce e glutei',d:['Senza peso, in piedi su una gamba, ginocchio morbido.','Piega il busto avanti mentre l’altra gamba va indietro.','Torna su stringendo il gluteo.'],e:['Ruotare il bacino di lato.']},
+ a1:{n:'Panca piana manubri',u:'r',s:3,r:10,lo:8,hi:12,rec:"2'",w:'pair',st:2,m:'Petto',d:['Sdraiato, scapole strette, manubri ai lati del petto.','Spingi in alto avvicinandoli un po’.','Scendi piano fino a sentire il petto che si allunga.'],e:['Gomiti larghi in linea con le spalle.']},
+ x_pull:{n:'Trazioni assistite',u:'r',s:3,r:8,lo:8,hi:12,rec:"2'",m:'Schiena',d:['Presa poco più larga delle spalle, con macchina o elastico che ti aiuta.','Tira portando i gomiti verso i fianchi.','Scendi piano fino a braccia distese.'],e:['Darsi lo slancio con le gambe.']},
+ a5:{n:'Alzate laterali manubri',u:'r',s:2,r:12,lo:12,hi:15,rec:"1'",w:'pair',st:1,m:'Spalla',d:['In piedi, manubri ai fianchi, gomiti appena piegati.','Alza le braccia di lato fino all’altezza delle spalle.','Scendi piano.'],e:['Dondolare col busto.']},
 };
+const PLAN={
+ A:{sub:'Squat, petto, schiena e face pull',g:[
+  {t:'Addome',i:['a_p','b_ci'],mob:1},
+  {t:'Esercizi',i:['c1','a2','b8','a3','c3','b5']},
+  {pair:'In coppia: una serie di curl, subito una di push down, poi riposi',i:['n_curl','a6']}]},
+ B:{sub:'Stacco, petto, lat machine e affondi',g:[
+  {t:'Addome',i:['b_pl','a_c'],mob:1},
+  {t:'Esercizi',i:['c7','a8']},
+  {pair:'Stessa macchina: finita la prima, 2 minuti e passi alla presa stretta',i:['b1','b2']},
+  {i:['c5','a10']},
+  {pair:'In coppia: una serie di curl, subito una di push down, poi riposi',i:['b7','a6']}]},
+};
+// Nomi usati nello storico della versione precedente
+const OLD={'panca inclinata manubri':'a2','panca piana bilanciere':'a8','panca piana manubri':'a1','pec fly (macchina)':'a3','alzate laterali ai cavi':'a10','push down bar':'a6','lat machine avanti':'b1','rematore manubrio (un braccio)':'b8','face pull corda':'b5','curl hammer manubri':'b7','squat multipower':'c1','stacco rumeno manubri':'c7','leg curl (seduto)':'c3','pulley / rematore':'b3','curl ez-bar in piedi':'b6','mobilità anca/caviglia':'c_mob'};
 
-const INFO = {
-  a8:{p:["Gran pettorale","Deltoide anteriore"],sc:["Tricipiti"],
-    t:["Sdraiato, scapole strette e retratte, piedi ben a terra.","Stacca il bilanciere e scendi allo sterno con i gomiti a circa 45°.","Spingi in alto senza far rimbalzare il bilanciere sul petto."],
-    e:["Gomiti a 90° troppo larghi: stress sulla spalla.","Rimbalzare il bilanciere sul petto."],
-    ten:"Spinta orizzontale di forza: base per il servizio e la stabilità del tronco.",d:"Medio"},
-  a9:{p:["Deltoide (anteriore e laterale)"],sc:["Tricipiti","Trapezio"],
-    t:["Seduto, manubri davanti alle spalle, palmi rivolti verso di te.","Sali ruotando i palmi in avanti fino a distendere le braccia.","Scendi ruotando al contrario, controllato."],
-    e:["Inarcare la schiena.","Salire a scatti senza controllare la rotazione."],
-    ten:"Spalle forti e stabili = più potenza nel servizio e meno infortuni.",d:"Medio"},
-  a10:{p:["Deltoide laterale"],sc:["Sovraspinato","Trapezio superiore"],
-    t:["In piedi accanto al cavo basso, impugna la maniglia dal lato opposto.","Solleva lateralmente fino all'altezza della spalla, gomito morbido.","Scendi lento: col cavo la tensione resta anche in basso."],
-    e:["Usare lo slancio del busto.","Salire oltre la spalla: entra il trapezio."],
-    ten:"Rifinisce la spalla e stabilizza il braccio nei colpi laterali.",d:"Facile"},
-  b8:{p:["Gran dorsale","Romboidi"],sc:["Bicipiti","Deltoide posteriore"],
-    t:["Ginocchio e mano sulla panca, schiena piatta e parallela al suolo.","Tira il manubrio verso il fianco portando il gomito indietro.","Scendi lento sentendo allungare il dorsale."],
-    e:["Ruotare il busto per aiutarsi.","Tirare con il bicipite invece che con la schiena."],
-    ten:"Costruisce spessore di schiena: assorbe e stabilizza nei colpi potenti.",d:"Facile"},
-  b9:{p:["Bicipite brachiale (capo lungo)"],sc:["Brachiale"],
-    t:["Seduto su panca inclinata 45-60°, braccia rilassate dietro il corpo.","Fletti solo l'avambraccio, gomiti fermi e indietro.","Scendi fino a completa distensione: massimo allungamento."],
-    e:["Portare i gomiti in avanti perdendo l'allungamento.","Usare lo slancio delle spalle."],
-    ten:"Rinforza il bicipite in allungamento, utile alla presa nei colpi in tensione.",d:"Facile"},
-  c7:{p:["Femorali","Glutei"],sc:["Erettori spinali"],
-    t:["In piedi, manubri davanti alle cosce, gambe quasi dritte (ginocchia morbide e ferme).","Spingi il bacino INDIETRO facendo scorrere i manubri lungo le gambe.","Scendi finché senti tirare dietro le cosce, poi risali stringendo i glutei."],
-    e:["Curvare la schiena: rischio lombare.","Piegare le ginocchia come in uno squat."],
-    ten:"Rinforza la catena posteriore e lo schema d'anca: previene gli strappi ai femorali e ti aiuta ad abbassarti.",d:"Medio"},
-  c8:{p:["Quadricipiti","Glutei"],sc:["Femorali","Core"],
-    t:["Piede posteriore appoggiato su una panca, manubri ai fianchi.","Scendi in verticale finché la coscia anteriore è parallela al suolo.","Risali spingendo dal tallone anteriore. Busto stabile."],
-    e:["Ginocchio anteriore che collassa verso l'interno.","Sbilanciarsi in avanti."],
-    ten:"Forza e stabilità su una gamba: identico ai recuperi e agli affondi sul campo.",d:"Medio"},
-  c_mob:{p:["Mobilità anca","Mobilità caviglia"],sc:["Adduttori","Flessori dell'anca"],
-    t:["Affondo con rotazione del busto: 5 per lato.","Squat profondo a corpo libero tenuto 20-30\", spingendo le ginocchia in fuori.","Caviglia al muro: ginocchio oltre le dita senza staccare il tallone, 8 per lato."],
-    e:["Andare di fretta: la mobilità vuole tempo sotto tensione.","Staccare il tallone nello stretch di caviglia."],
-    ten:"Ti sblocca la discesa e ti fa arrivare basso sulle palle corte, riducendo i sovraccarichi su schiena e ginocchia.",d:"Facile"},
-  a1:{p:["Gran pettorale","Deltoide anteriore"],sc:["Tricipiti"],
-    t:["Panca, piedi a terra. Manubri al petto, gomiti a 45° (non 90°).","Spingi verso l'alto e leggermente al centro.","Scendi lento fino allo stretching del petto. Non rimbalzare."],
-    e:["Gomiti a 90°: stress eccessivo sulla spalla.","Rimbalzare in basso: rischio strappi."],
-    ten:"Rinforza la spinta nel dritto e servizio. I manubri stabilizzano meglio la spalla.",d:"Medio"},
-  a2:{p:["Gran pettorale (parte alta)","Deltoide anteriore"],sc:["Tricipiti"],
-    t:["Panca inclinata 30-45°. Manubri al petto alto, gomiti a 45°.","Spingi verso l'alto e leggermente al centro.","Scendi lento, senti lo stretching nel petto alto."],
-    e:["Inclinazione >45°: diventa esercizio per spalle.","Discesa troppo veloce."],
-    ten:"Il petto alto lavora nel servizio e nello smash.",d:"Medio"},
-  a3:{p:["Gran pettorale"],sc:["Deltoide anteriore","Bicipiti"],
-    t:["Seduto, schiena appoggiata, gomiti leggermente flessi.","Chiudi le braccia come se abbracciassi un albero grande.","Torna indietro lento, senti il petto aprirsi."],
-    e:["Bloccare i gomiti in chiusura: stress articolare.","Aprire troppo: rischio spalla."],
-    ten:"Rinforza il gesto del dritto incrociato.",d:"Facile"},
-  a4:{p:["Deltoide (tutte le porzioni)"],sc:["Tricipiti","Trapezio"],
-    t:["Seduto, schiena diritta. Manubri all'altezza delle orecchie, gomiti a 90°.","Spingi verso l'alto portando i manubri vicini sopra la testa.","Scendi lento fino a 90° - non sotto le orecchie."],
-    e:["Inarcare la schiena: compressione lombare.","Scendere troppo: stress articolare."],
-    ten:"Essenziale per il servizio e lo smash. Spalle forti = piu' potenza e meno infortuni.",d:"Medio"},
-  a5:{p:["Deltoide laterale"],sc:["Sovraspinato","Trapezio superiore"],
-    t:["In piedi, busto fermo. Manubri ai fianchi, gomiti leggermente flessi.","Solleva lateralmente fino all'altezza delle spalle - non oltre.","Scendi lento. Nessuno slancio."],
-    e:["Usare lo slancio del busto.","Salire troppo: attiva il trapezio invece del deltoide."],
-    ten:"Stabilizza il braccio nei colpi. Utile per il controllo laterale.",d:"Facile"},
-  a6:{p:["Tricipiti (capo laterale e mediale)"],sc:["Anconeo"],
-    t:["In piedi al cavo alto. Gomiti fermi ai fianchi - non si muovono.","Distendi le braccia verso il basso fino al blocco completo.","Risali lento controllando la tensione."],
-    e:["Gomiti che si alzano: diventa un rematore.","Movimento a scatto."],
-    ten:"I tricipiti lavorano nel finish del servizio e del dritto.",d:"Facile"},
-  a7:{p:["Tricipiti (capo lungo)"],sc:["Anconeo"],
-    t:["Sdraiato o seduto, bilancierino EZ sopra la testa, omeri verticali e fermi.","Piega solo gli avambracci portando il bilancierino verso la fronte.","Distendi tornando su. Lento nella discesa."],
-    e:["Omeri che oscillano: perdi isolamento del tricipite.","Discesa veloce: rischio gomito."],
-    ten:"Attiva il capo lungo del tricipite che lavora nel finish del servizio.",d:"Medio"},
-  a_p:{p:["Retto addominale","Trasverso addominale"],sc:["Erettori spinali","Glutei"],
-    t:["Sugli avambracci, corpo in linea dalla testa ai talloni.","Addome attivo come se aspettassi un pugno. Respira normalmente.","Non alzare ne' abbassare i fianchi. Tieni per il tempo indicato."],
-    e:["Fianchi alti: lavori le spalle, non il core.","Bloccare il respiro."],
-    ten:"Core solido = trasferimento di forza efficiente in tutti i colpi.",d:"Facile"},
-  a_c:{p:["Retto addominale"],sc:["Obliqui","Flessori dell'anca"],
-    t:["Sdraiato, ginocchia piegate. Mani dietro la testa senza tirare.","Solleva solo le scapole contraendo l'addome.","Torna giu' lento senza appoggiare tra le ripetizioni."],
-    e:["Tirare il collo con le mani.","Salire troppo con i flessori dell'anca."],
-    ten:"Addome forte protegge la schiena nelle rotazioni violente.",d:"Facile"},
-  b1:{p:["Gran dorsale","Bicipiti"],sc:["Romboidi","Trapezio medio"],
-    t:["Seduto, busto leggermente indietro, petto aperto.","Tira pensando di portare i GOMITI verso i fianchi - non le mani in basso.","Risali lento sentendo i dorsali allungarsi."],
-    e:["Tirare con le braccia invece che con la schiena.","Busto che oscilla troppo: diventa slancio."],
-    ten:"I dorsali generano la rotazione del busto in dritto e rovescio. Esercizio prioritario.",d:"Medio"},
-  b2:{p:["Gran dorsale"],sc:["Romboidi","Bicipiti","Trapezio medio"],
-    t:["Come lat machine ma con presa neutra a triangolo.","Tira verso il petto basso, gomiti verso i fianchi.","Petto aperto e fermo per tutto il movimento."],
-    e:["Busto che si piega in avanti alla risalita.","Gomiti che vanno fuori ai lati."],
-    ten:"La presa neutra riduce lo stress sul gomito. Preferibile con gomito del tennista.",d:"Medio"},
-  b3:{p:["Gran dorsale","Romboidi"],sc:["Bicipiti","Deltoide posteriore"],
-    t:["Seduto al cavo basso, schiena dritta, ginocchia piegate.","Tira verso l'ombelico con gomiti vicini al corpo. Petto fuori.","Risali lento, schiena sempre diritta."],
-    e:["Schiena che si piega: stress lombare.","Gomiti che vanno fuori."],
-    ten:"Rinforza la catena posteriore. Essenziale per assorbire i colpi potenti.",d:"Facile"},
-  b4:{p:["Erettori spinali","Glutei"],sc:["Femorali"],
-    t:["Sul banco, busto parallelo al suolo, mani al petto o con peso.","Scendi lentamente fino a 90° - non oltre.","Risali contraendo i glutei. Non iperestendere in cima."],
-    e:["Iperestendere in cima: compressione lombare.","Usare lo slancio."],
-    ten:"Rinforza la catena posteriore bassa - fondamentale per i movimenti laterali veloci.",d:"Facile"},
-  b5:{p:["Deltoide posteriore","Rotatori esterni (infraspinato, piccolo rotondo)"],sc:["Romboidi","Trapezio medio"],
-    t:["Cavo all'altezza degli occhi con corda. Un passo indietro.","Tira verso la faccia con i gomiti SU e FUORI - non dritti indietro. Separa le mani.","Fine: gomiti alti e larghi, polsi vicino alle orecchie, avambracci verticali verso l'alto."],
-    e:["Gomiti bassi: diventa un rematore. I gomiti DEVONO andare in alto.","Peso troppo alto: compromette la forma."],
-    ten:"L'esercizio piu' utile per il tennista. Previene infortuni alla cuffia dei rotatori e migliora la stabilita' nel servizio.",d:"Medio"},
-  b6:{p:["Bicipiti brachiali"],sc:["Brachiale","Brachioradiale"],
-    t:["In piedi, busto fermo. Bilancierino EZ con presa larga.","Fletti portando il bilancierino verso le spalle. Solo avambracci.","Scendi lento fino a quasi distensione completa."],
-    e:["Busto che oscilla indietro: usi la schiena.","Discesa troppo veloce."],
-    ten:"Bicipiti forti supportano la presa della racchetta nei colpi ad alta tensione.",d:"Facile"},
-  b7:{p:["Bicipiti brachiali","Brachioradiale"],sc:["Brachiale"],
-    t:["In piedi, manubri con polso neutro (pollice verso l'alto). Gomiti fermi.","Fletti portando il manubrio verso la spalla. Polso neutro per tutto il movimento.","Scendi lento. Alterna o insieme."],
-    e:["Ruotare il polso durante il movimento.","Gomiti che avanzano."],
-    ten:"Il curl hammer e' piu' specifico del curl classico per chi gioca a tennis.",d:"Facile"},
-  b_pl:{p:["Obliqui","Quadrato dei lombi"],sc:["Glutei","Adduttori"],
-    t:["Sdraiato su un fianco, appoggio sull'avambraccio. Corpo perfettamente allineato.","Solleva i fianchi: linea retta spalla-fianco-caviglia.","Non cedere con il fianco verso il basso."],
-    e:["Fianco che scende: lavori la schiena invece degli obliqui.","Corpo non allineato."],
-    ten:"Gli obliqui sono i motori della rotazione del busto. Ogni colpo li usa.",d:"Facile"},
-  b_ci:{p:["Retto addominale (parte bassa)"],sc:["Flessori dell'anca","Trasverso addominale"],
-    t:["Sdraiato, mani sotto i glutei per supporto.","Solleva le gambe portando le ginocchia al petto, arrotolando il bacino verso l'alto.","Scendi lento senza appoggiare i piedi tra le ripetizioni."],
-    e:["Usare lo slancio.","Non arrotolare il bacino: diventa esercizio per i flessori."],
-    ten:"Rinforza l'addome basso che stabilizza il bacino nei movimenti esplosivi.",d:"Medio"},
-  c1:{p:["Quadricipiti","Glutei"],sc:["Femorali","Erettori spinali"],
-    t:["Bilanciere sul multipower. Piedi larghezza spalle, leggermente extrarotati.","Scendi lento con schiena neutra - non curvarti in avanti.","Risali spingendo dal tallone. Ginocchia in linea con le dita."],
-    e:["Schiena che si arrotola: rischio lombare serio.","Ginocchia che collassano verso l'interno."],
-    ten:"Rinforza tutta la struttura per il gioco di gambe. Fondamentale per i movimenti esplosivi.",d:"Medio"},
-  c2:{p:["Quadricipiti","Glutei"],sc:["Femorali","Polpacci"],
-    t:["Sdraiato sulla pressa. Piedi larghezza spalle.","Spingi con i talloni. Bacino incollato allo schienale.","Scendi fino a 90° al ginocchio. Non bloccare in estensione."],
-    e:["Sollevare il bacino: rischio schiena bassa.","Piedi troppo bassi sulla piattaforma."],
-    ten:"Piu' sicuro dello squat sulle ginocchia. Costruisce potenza per i colpi in avanzamento.",d:"Facile"},
-  c3:{p:["Bicipite femorale","Semitendinoso","Semimembranoso"],sc:["Gastrocnemio"],
-    t:["Seduto alla macchina. Caviglie sotto il cuscinetto.","Fletti verso i glutei. Tieni la contrazione al massimo.","Risali MOLTO lento - la fase eccentrica e' la piu' importante."],
-    e:["Risalita veloce: sprechi la fase eccentrica che previene gli strappi.","Sollevare i glutei dal sedile."],
-    ten:"I femorali sono la principale area di infortunio nel tennista. Questo esercizio riduce drasticamente il rischio di strappi negli sprint.",d:"Facile"},
-  c4:{p:["Quadricipiti (retto femorale, vasto laterale e mediale)"],sc:["Tensore della fascia lata"],
-    t:["Seduto alla macchina. Caviglie sotto il cuscinetto.","Estendi completamente. Tieni la contrazione 1 secondo in cima.","Scendi lento - controlla la discesa."],
-    e:["Non tenere la contrazione finale.","Oscillare il busto per aiutarsi."],
-    ten:"Quadricipiti forti proteggono il ginocchio - fondamentale nei cambi di direzione continui.",d:"Facile"},
-  c5:{p:["Quadricipiti","Glutei"],sc:["Femorali","Polpacci","Core"],
-    t:["In piedi con manubri. Fai un passo INDIETRO con una gamba.","Scendi fino a sfiorare il suolo col ginocchio posteriore. Ginocchio anteriore non oltre la punta.","Risali spingendo dal tallone del piede anteriore. Alterna."],
-    e:["Ginocchio anteriore oltre la punta del piede.","Busto che si inclina in avanti."],
-    ten:"Replica il gesto di recupero sul campo. Migliora la mobilita' dell'anca nell'abbassarsi.",d:"Medio"},
-  c6:{p:["Gastrocnemio","Soleo"],sc:["Tibiale posteriore","Peroneo"],
-    t:["Punte dei piedi sul bordo, talloni fuori.","Scendi con i talloni il piu' in basso - stretch completo.","Spingi sulle punte il piu' in alto. Tieni 1 secondo in cima."],
-    e:["Range di movimento ridotto.","Rimbalzare in basso: rischio tendine d'Achille."],
-    ten:"I polpacci assorbono ogni impatto. Fondamentali per i cambi di direzione esplosivi.",d:"Facile"},
-  c_cr:{p:["Retto addominale"],sc:["Obliqui","Flessori dell'anca"],
-    t:["Sdraiato, ginocchia piegate. Mani dietro la testa senza tirare.","Solleva solo le scapole - non fare un sit-up completo.","Torna giu' lento senza appoggiare del tutto."],
-    e:["Tirare il collo con le mani.","Usare i flessori dell'anca."],
-    ten:"Core solido = potenza nei colpi e protezione della schiena.",d:"Facile"},
-  c_cb:{p:["Obliqui","Retto addominale"],sc:["Flessori dell'anca"],
-    t:["Sdraiato, una gamba tesa, l'altra piegata al petto.","Porta il gomito opposto verso il ginocchio. Rotazione del busto, non del collo.","Alterna fluido. Qualita', non velocita'."],
-    e:["Muovere solo i gomiti senza ruotare il busto.","Andare veloce perdendo controllo."],
-    ten:"La rotazione del busto e' il motore di ogni colpo. Il crunch bike e' l'esercizio di core piu' specifico per il tennis.",d:"Medio"},
-};
+// ---------------------------------------------------------------- DATI
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=(k,d)=>{try{const v=localStorage.getItem('gt_'+k);return v===null?d:JSON.parse(v)??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem('gt_'+k,JSON.stringify(v));return true}catch{toast('Memoria del telefono non disponibile: questa modifica non è stata salvata.');return false}};
+const obj=(k)=>{const v=get(k,{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
+const it=s=>String(s).replace(/\./g,',');
 
-const COL={
-  A:{main:"#4263eb",dark:"#1a2151",light:"#eef1fe",badge:"#d5defc",text:"#3452d3"},
-  B:{main:"#0ca678",dark:"#0c3a30",light:"#e7f8f2",badge:"#bfeadd",text:"#0b8a66"},
-  C:{main:"#f76707",dark:"#5a2400",light:"#fff3e9",badge:"#ffd6b0",text:"#d9480f"},
-};
-// -- STATE --
-function ls(k,d){try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
-function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-const ST={
-  tab:ls('gt_tab','A'), w:ls('gt_w',{}), rat:ls('gt_rat',{}),
-  chk:ls('gt_chk',{}), notes:ls('gt_notes',{}), names:ls('gt_names',{}),
-};
-function save(k){lsSet('gt_'+k,ST[k]);}
-const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-function allEx(t){return[...WK[t].ex,...WK[t].abs];}
-function getName(ex){return ST.names[ex.id]!==undefined?ST.names[ex.id]:ex.name;}
-function getW(ex){return ST.w[ex.id]!==undefined?ST.w[ex.id]:ex.w;}
-function getRat(ex){return ST.rat[ex.id]!==undefined?ST.rat[ex.id]:null;}
-function getNote(ex){return ST.notes[ex.id]!==undefined?ST.notes[ex.id]:ex.note;}
-function getEx(id){return allEx(ST.tab).find(e=>e.id===id);}
-
-// -- STORICO --
-function saveSession(){
-  const t=ST.tab,all=allEx(t),done=all.filter(e=>ST.chk[e.id]).length;
-  if(!done)return;
-  const hist=ls('gt_hist',[]);
-  const entry={
-    date:new Date().toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}),
-    ts:Date.now(),tab:t,done,total:all.length,weights:{}
-  };
-  all.forEach(ex=>{if(ST.w[ex.id])entry.weights[getName(ex)]=ST.w[ex.id];});
-  hist.unshift(entry);
-  if(hist.length>30)hist.length=30;
-  lsSet('gt_hist',hist);
+// Prima apertura dopo l'aggiornamento: riprende pesi e note già sul telefono. I vecchi dati restano dove sono.
+function migrate(){
+  if(get('schema',0)>=2)return;
+  const w=obj('w'),vals=obj('vals'),notes=obj('notes'),names=obj('names');
+  for(const[id,x]of Object.entries(EX)){
+    if(vals[id])continue;
+    vals[id]={s:x.s,r:Array(x.s).fill(x.r),w:x.w?String(x.w0??w[x.from||id]??''):''};
+  }
+  for(const id in notes)notes[id]=String(notes[id]).replace(/^NUOVO\.\s*/,'').replace(/\s*↔.*$/s,'').trim();
+  for(const id in names)if(OLD[String(names[id]).toLowerCase()])delete names[id];
+  if(put('vals',vals)&&put('notes',notes)&&put('names',names))put('schema',2);
 }
+migrate();
+const S={vals:obj('vals'),done:obj('done'),alt:obj('alt'),notes:obj('notes'),names:obj('names'),rat:obj('rat'),open:null,split:{}};
+let hist=readHist();
+function readHist(){const h=get('hist',[]);return(Array.isArray(h)?h:[]).filter(e=>e&&e.ts).sort((a,b)=>b.ts-a.ts)}
 
-// -- BACKUP / RIPRISTINO --
-function exportData(){
-  const data={_app:'gymtracker',_v:1,_exportedAt:new Date().toISOString()};
-  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('gt_')===0)data[k]=localStorage.getItem(k);}
-  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  const d=new Date(),p=n=>String(n).padStart(2,'0');
-  a.href=url;a.download='gymtracker-backup-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
+const slotsOf=t=>PLAN[t].g.flatMap(g=>g.i.map(i=>t+':'+i));
+const exOf=slot=>{const b=slot.slice(2);return S.alt[slot]&&EX[b].alt?EX[b].alt:b};
+const nameOf=id=>S.names[id]||EX[id]?.n||id;
+function val(id){
+  const x=EX[id],v=S.vals[id]||{};
+  const s=Math.min(12,Math.max(1,parseInt(v.s)||x.s)),r=(Array.isArray(v.r)?v.r:[]).slice(0,s).map(n=>Math.max(0,+n||0));
+  while(r.length<s)r.push(r.at(-1)??x.r);
+  return{s,r,w:v.w==null?'':String(v.w)};
 }
-function importData(){
-  const inp=document.createElement('input');inp.type='file';inp.accept='application/json,.json';
-  inp.onchange=()=>{
-    const f=inp.files&&inp.files[0];if(!f)return;
-    const r=new FileReader();
-    r.onload=()=>{
-      try{
-        const data=JSON.parse(r.result);
-        const keys=Object.keys(data).filter(k=>k.indexOf('gt_')===0);
-        if(!keys.length){alert('File non valido: nessun dato GymTracker trovato.');return;}
-        if(!confirm('Ripristinare questo backup? I dati attuali verranno sostituiti.'))return;
-        keys.forEach(k=>localStorage.setItem(k,typeof data[k]==='string'?data[k]:JSON.stringify(data[k])));
-        alert('Backup ripristinato! Ora l\'app si ricarica.');location.reload();
-      }catch(e){alert('File non leggibile o danneggiato.');}
-    };
-    r.readAsText(f);
-  };
-  inp.click();
-}
+const setVal=(id,v)=>{S.vals[id]=v;put('vals',S.vals)};
+const same=a=>a.every(n=>n===a[0]);
+// Peso "14+14" -> 14; null se scritto a modo suo (per esempio 12+14)
+function oneSide(w){const p=String(w).split('+').map(parseFloat);return p.length===2&&p[0]===p[1]?p[0]:null}
+const fmtW=w=>w?it(w)+' kg':'';
+const total=w=>{const n=String(w).split('+').map(parseFloat);return n.some(isNaN)?null:n.reduce((a,b)=>a+b,0)};
+function fmtR(r,u){const q=u==='s'?'"':'';return(same(r)?`${r.length} × ${r[0]}`:r.join(' · '))+q}
 
-// -- RENDER --
+// Storico: vecchio formato (solo pesi) e nuovo (serie, ripetizioni, peso) letti allo stesso modo
+function itemsOf(e){
+  if(Array.isArray(e.items))return e.items;
+  return Object.entries(e.weights||{}).map(([n,w])=>({id:OLD[n.toLowerCase()]||n,n,w:String(w)}));
+}
+function lastOf(id,before=Infinity){
+  for(const e of hist)if(e.ts<before)for(const i of itemsOf(e))if(i.id===id)return i;
+  return null;
+}
+function change(id,w,before){
+  if(!w)return null;
+  for(const e of hist)if(e.ts<before)for(const i of itemsOf(e))if(i.id===id&&i.w){
+    if(i.w===w)return null;
+    const a=total(i.w),b=total(w);return{from:i.w,up:a===null||b===null||b>=a};
+  }
+  return null;
+}
+const chHtml=(c,w)=>c?`<span class="ch ${c.up?'':'dn'}">${c.up?'▲':'▼'} da ${esc(it(c.from))} a ${esc(it(w))}</span>`:'';
+const day=(ts,o={weekday:'short',day:'numeric',month:'short',year:'numeric'})=>new Date(ts).toLocaleDateString('it-IT',o);
+
+// ---------------------------------------------------------------- SCHERMATA
+let tab=(()=>{
+  for(const t of'AB')if(slotsOf(t).some(s=>S.done[s]))return t; // allenamento lasciato a metà
+  const last=hist.find(e=>e.tab==='A'||e.tab==='B');
+  return last&&last.v===2?(last.tab==='A'?'B':'A'):'A';
+})();
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="#14191d" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.6 4.6L19.5 7"/></svg>';
+
+function sumHtml(id){const x=EX[id],v=val(id);
+  return`<span>${fmtR(v.r,x.u)}${x.side?` <small>${x.side}</small>`:''}</span>${x.w?`<span class="kg">${v.w?esc(fmtW(v.w)):id==='c5'?'<small>senza peso</small>':'<small>peso da mettere</small>'}</span>`:''}`}
+function hints(id){
+  const x=EX[id],v=val(id),l=lastOf(id);let h='';
+  const c=x.w?change(id,v.w,Infinity):null;
+  if(c)h+=`<p class="hint ${c.up?'':'dn'}">${c.up?'▲':'▼'} L’ultima volta ${esc(it(c.from))}</p>`;
+  else if(S.rat[id]===1)h+='<p class="hint">▲ Avevi segnato: da aumentare</p>';
+  else if(S.rat[id]===-1)h+='<p class="hint dn">▼ Avevi segnato: da diminuire</p>';
+  else if(x.w&&v.w&&x.hi&&l?.r?.length&&l.r.every(n=>n>=x.hi))h+=`<p class="hint">▲ Fatte tutte da ${x.hi}: prova a salire di peso</p>`;
+  return h;
+}
+function card(slot){
+  const id=exOf(slot),x=EX[id],base=EX[slot.slice(2)],done=!!S.done[slot],open=S.open===slot,n=S.notes[id];
+  const goal=x.lo&&x.hi&&x.lo!==x.hi?`Obiettivo ${x.lo}-${x.hi}`:'',rec=x.rec==='-'?'Poi subito il push down':'Recupero '+x.rec;
+  return`<article class="card ${done?'done':''}" data-slot="${slot}">
+  <div class="row">
+    <button class="chk" data-act="chk" aria-pressed="${done}" aria-label="Fatto: ${esc(nameOf(id))}"><i>${TICK}</i></button>
+    <button class="main" data-act="open" aria-expanded="${open}"><h3>${esc(nameOf(id))}</h3>
+      <div class="sum">${sumHtml(id)}</div>
+      <p class="meta">${[goal,rec].filter(Boolean).join(' · ')}</p>
+      ${n?`<p class="note">${esc(n)}</p>`:''}${done?'':hints(id)}</button>
+    <button class="how" data-act="info" aria-label="Come si fa: ${esc(nameOf(id))}"><span>?</span></button>
+  </div>${open?editor(slot,id,x,base):''}</article>`;
+}
+const stepper=(label,f,v,mode='numeric',i='')=>`<div class="f"><label for="v-${f}${i}">${label}</label>
+  <button class="st" data-step="-1" data-f="${f}" data-i="${i}" aria-label="Meno">−</button>
+  <input class="v" id="v-${f}${i}" data-f="${f}" data-i="${i}" inputmode="${mode}" autocomplete="off" value="${esc(v)}">
+  <button class="st" data-step="1" data-f="${f}" data-i="${i}" aria-label="Più">+</button></div>`;
+function shownW(id){const x=EX[id],w=val(id).w;return it(x.w==='pair'&&w?oneSide(w)??w:w)}
+function editor(slot,id,x,base){
+  const v=val(id),u=x.u==='s'?'Secondi':'Ripetizioni',split=S.split[id]||!same(v.r);
+  let h='<div class="edit">';
+  if(x.w)h+=stepper(x.w==='pair'?'Kg per parte<small>manubrio o lato</small>':'Kg','w',shownW(id),'decimal');
+  h+=split?v.r.map((n,i)=>stepper(`${i+1}ª serie<small>${u.toLowerCase()}</small>`,'r',n,'numeric',i)).join(''):stepper(u,'r',v.r[0]);
+  h+=stepper('Serie','s',v.s);
+  h+=`<div class="links">${v.s>1?`<button class="link" data-act="split">${split?'Uguali in tutte le serie':u+(x.u==='s'?' diversi':' diverse')+' per serie'}</button>`:''}
+    ${base.alt?`<button class="link" data-act="alt">${S.alt[slot]?'Torna a '+esc(nameOf(slot.slice(2))):'Occupato? '+esc(nameOf(base.alt))}</button>`:''}</div>`;
+  h+=`<div class="next"><span>La prossima volta</span>${[[-1,'▼ Meno'],[0,'Va bene'],[1,'▲ Di più']].map(([n,t])=>`<button data-act="rat" data-n="${n}" aria-pressed="${S.rat[id]===n}">${t}</button>`).join('')}</div>
+    <label>Nota <textarea rows="2" id="note" data-note="${id}" placeholder="Per esempio: sedile 4, posizione 2">${esc(S.notes[id]||'')}</textarea></label>
+    <label>Nome <input class="txt" id="name" data-name="${id}" value="${esc(nameOf(id))}"></label></div>`;
+  return h;
+}
 function render(){
-  const t=ST.tab,wk=WK[t],col=COL[t];
-  const all=allEx(t),done=all.filter(e=>ST.chk[e.id]).length;
-  const pct=all.length?Math.round(done/all.length*100):0;
-  document.getElementById('app').innerHTML=`
-<div id="hdr" style="background:linear-gradient(160deg,${col.main},${col.dark});color:#fff;padding:18px 16px 0;position:sticky;top:0;z-index:10">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
-    <div>
-      <div style="font-size:10px;opacity:.6;letter-spacing:2.5px;text-transform:uppercase;font-family:monospace">Sechi Stefano - GYM TRACKER</div>
-      <div style="font-size:22px;font-weight:900;margin-top:3px;letter-spacing:-.5px">${wk.name}</div>
-      <div style="font-size:11px;opacity:.75;margin-top:2px;font-style:italic">${wk.sub}</div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
-      <button id="btn-reset" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:600">Reset</button>
-      <button id="btn-hist" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);border-radius:8px;padding:4px 10px;font-size:10px;font-weight:600">Storico</button>
-      <div style="display:flex;gap:5px">
-        <button id="btn-backup" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);border-radius:8px;padding:4px 9px;font-size:10px;font-weight:600">⬇ Backup</button>
-        <button id="btn-restore" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);border-radius:8px;padding:4px 9px;font-size:10px;font-weight:600">⬆ Ripristina</button>
-      </div>
-    </div>
-  </div>
-  <div style="display:flex;gap:3px">
-    ${['A','B','C'].map(k=>`<button class="btn-tab" data-tab="${k}"
-      style="flex:1;padding:10px 4px 8px;border:none;border-radius:8px 8px 0 0;font-weight:800;font-size:14px;
-        background:${t===k?'#f3f4f7':'rgba(255,255,255,.08)'};color:${t===k?COL[k].main:'rgba(255,255,255,.75)'};cursor:pointer">
-      ${k}<span style="font-size:9px;display:block;letter-spacing:1px;margin-top:1px;text-transform:uppercase;font-weight:400">${WK[k].label}</span>
-    </button>`).join('')}
-  </div>
-</div>
-<div style="background:${col.light};padding:10px 16px 12px;border-bottom:3px solid ${col.badge}">
-  <div style="display:flex;align-items:center;gap:14px">
-    <div style="width:54px;height:54px;border-radius:50%;flex-shrink:0;
-      background:conic-gradient(${col.main} ${pct*3.6}deg,#e0e0e0 0deg);
-      display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.12)">
-      <div style="width:42px;height:42px;border-radius:50%;background:${col.light};display:flex;align-items:center;justify-content:center">
-        <span style="font-size:13px;font-weight:900;color:${col.main}">${pct}%</span>
-      </div>
-    </div>
-    <div style="flex:1">
-      <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:11px;font-weight:700;color:${col.text}">
-        <span>Sessione in corso</span><span>${done}/${all.length}${pct===100?' 🎉':''}</span>
-      </div>
-      <div style="background:rgba(0,0,0,.1);border-radius:99px;height:6px;overflow:hidden">
-        <div style="width:${pct}%;height:100%;background:${col.main};border-radius:99px;transition:width .4s"></div>
-      </div>
-    </div>
-  </div>
-</div>
-<div style="padding:14px 12px 90px">
-  ${wk.ex.map(ex=>card(ex,col,false)).join('')}
-  <div style="display:flex;align-items:center;gap:8px;margin:18px 0 10px">
-    <div style="height:1px;flex:1;background:${col.badge}"></div>
-    <div style="font-size:10px;font-weight:800;color:${col.text};letter-spacing:2px;text-transform:uppercase">Addominali</div>
-    <div style="height:1px;flex:1;background:${col.badge}"></div>
-  </div>
-  ${wk.abs.map(ex=>card(ex,col,true)).join('')}
-</div>`;}
-
-function card(ex,col,isAbs){
-  const chk=!!ST.chk[ex.id],rat=getRat(ex),note=getNote(ex),name=getName(ex),wt=getW(ex);
-  const RLBL={'-1':'&#9660;','0':'&#10003;','1':'&#9650;'};
-  const RLONG={'-1':'Diminuire','0':'Perfetto','1':'Aumentare'};
-  const RS={'-1':['#fee2e2','#fca5a5','#b91c1c'],'0':['#dcfce7','#86efac','#15803d'],'1':['#fef9c3','#fde047','#a16207']};
-  const ratBtns=['-1','0','1'].map(v=>{
-    const[bg,brd,clr]=RS[v],act=(rat===parseInt(v));
-    return`<button class="btn-rat" data-id="${E(ex.id)}" data-v="${v}"
-      style="padding:4px 10px;border-radius:99px;font-weight:800;font-size:13px;line-height:1;
-        border:1.5px solid ${act?brd:'#ddd'};background:${act?bg:'white'};color:${act?clr:'#bbb'}" title="${RLONG[v]}">${RLBL[v]}</button>`;
-  }).join('');
-  return`<div style="background:${chk?'#ebebeb':'white'};border-radius:16px;margin-bottom:9px;
-    border:1px solid ${chk?'#e6e6ea':'#eceef3'};overflow:hidden;opacity:${chk?.6:1};
-    box-shadow:${chk?'none':'0 2px 10px rgba(20,30,60,.05)'}">
-    <div style="display:flex;align-items:center;padding:11px 12px;gap:10px">
-      <button class="btn-chk" data-id="${E(ex.id)}"
-        style="width:28px;height:28px;border-radius:8px;flex-shrink:0;
-          border:2px solid ${chk?col.main:'#ccc'};background:${chk?col.main:'white'};
-          display:flex;align-items:center;justify-content:center;font-size:15px;color:white;font-weight:900">
-        ${chk?'&#10003;':''}
-      </button>
-      <div style="flex:1;min-width:0">
-        <div class="nm" data-id="${E(ex.id)}"
-          style="font-size:14px;font-weight:700;cursor:text;line-height:1.3;
-            color:${chk?'#999':'#1a1a1a'};text-decoration:${chk?'line-through':'none'}">${E(name)}</div>
-      </div>
-      <button class="btn-info" data-id="${E(ex.id)}"
-        style="width:30px;height:30px;border-radius:50%;flex-shrink:0;
-          background:${col.light};border:1.5px solid ${col.badge};color:${col.main};font-size:14px;font-weight:800;
-          display:flex;align-items:center;justify-content:center">i</button>
-    </div>
-    <div style="padding:0 12px 8px 50px">
-      <div class="nt" data-id="${E(ex.id)}" style="display:flex;align-items:flex-start;gap:6px;cursor:text">
-        <span style="font-size:11px;color:#bbb;margin-top:1px">&#9999;</span>
-        <span style="font-size:11px;color:#999;font-style:italic;line-height:1.5;flex:1">${E(note)||'Aggiungi nota...'}</span>
-      </div>
-    </div>
-    <div style="background:${col.light};padding:8px 12px;border-top:1px solid ${col.badge};
-      display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-      <span style="background:${col.main};color:white;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700">${ex.s}x${ex.r}</span>
-      <span style="background:white;color:${col.text};border-radius:6px;padding:3px 8px;font-size:11px;border:1px solid ${col.badge};font-family:monospace">rec ${ex.rec}</span>
-      ${(!isAbs&&!ex.nokg)?`<div style="margin-left:auto;display:flex;align-items:center;gap:5px">
-        <span style="font-size:10px;color:${col.text};font-weight:600">kg</span>
-        <input class="inp-w" data-id="${E(ex.id)}" value="${E(wt)}"
-          style="width:86px;padding:4px 6px;border-radius:8px;text-align:center;border:2px solid ${col.main};
-            font-size:13px;font-weight:800;color:${col.text};background:white;font-family:monospace" placeholder="-">
-      </div>`:''}
-    </div>
-    <div style="background:#fafafa;padding:7px 12px;border-top:1px solid #eee;
-      display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span style="font-size:10px;color:#aaa;font-weight:700;letter-spacing:1px;text-transform:uppercase">Prossima volta</span>
-      <div style="display:flex;gap:3px">${ratBtns}</div>
-    </div>
-  </div>`;}
-
-// -- MODAL INFO --
-function showModal(id){
-  const ex=getEx(id);if(!ex)return;
-  const col=COL[ST.tab],inf=INFO[id]||{},name=getName(ex);
-  const ytQ=encodeURIComponent(name+' come si fa esercizio palestra');
-  const pills=(arr,bg,tc,brd)=>arr.map(m=>`<span style="background:${bg};color:${tc};border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;border:1px solid ${brd||bg}">${E(m)}</span>`).join(' ');
-  const steps=arr=>(arr||[]).map((s,i)=>`<div style="display:flex;gap:12px;margin-bottom:10px;align-items:flex-start">
-    <div style="width:24px;height:24px;border-radius:50%;background:${col.main};color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0">${i+1}</div>
-    <div style="font-size:13px;color:#333;line-height:1.6;padding-top:2px">${E(s)}</div></div>`).join('');
-  const errs=arr=>(arr||[]).map(e=>`<div style="display:flex;gap:10px;margin-bottom:7px;padding:9px 12px;background:#FFFBEB;border-radius:10px;border:1px solid #FDE68A">
-    <span>!</span><div style="font-size:13px;color:#555;line-height:1.5">${E(e)}</div></div>`).join('');
-  document.getElementById('modal-root').innerHTML=`
-<div id="moverlay" style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:flex;align-items:flex-end;justify-content:center">
-  <div style="background:white;border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;padding-bottom:40px">
-    <div style="display:flex;justify-content:center;padding:14px 0 0"><div style="width:44px;height:4px;border-radius:99px;background:#ddd"></div></div>
-    <div style="padding:14px 20px;border-bottom:2px solid ${col.light};display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-      <div>
-        <div style="font-size:22px;font-weight:800;color:${col.main};letter-spacing:-.3px">${E(name)}</div>
-        <div style="font-size:11px;color:#999;margin-top:3px;font-family:monospace">${ex.s} serie - ${ex.r} reps - rec ${ex.rec}</div>
-      </div>
-      <button id="btn-mclose" style="width:34px;height:34px;border-radius:50%;background:#f0f0f0;border:none;font-size:18px;color:#666">&#10005;</button>
-    </div>
-    <div style="padding:16px 20px">
-      ${inf.p?`<div style="margin-bottom:18px">
-        <div style="font-size:13px;font-weight:800;color:${col.main};margin-bottom:9px">Muscoli</div>
-        <div style="margin-bottom:8px"><div style="font-size:10px;color:#888;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px">Primari</div>
-        <div style="display:flex;flex-wrap:wrap;gap:5px">${pills(inf.p,col.main,'white',col.main)}</div></div>
-        ${inf.sc&&inf.sc.length?`<div><div style="font-size:10px;color:#888;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px">Secondari</div>
-        <div style="display:flex;flex-wrap:wrap;gap:5px">${pills(inf.sc,col.light,col.text,col.badge)}</div></div>`:''}
-      </div>`:''}
-      ${inf.t?`<div style="margin-bottom:18px"><div style="font-size:13px;font-weight:800;color:${col.main};margin-bottom:9px">Come si fa</div>${steps(inf.t)}</div>`:''}
-      ${inf.e?`<div style="margin-bottom:18px"><div style="font-size:13px;font-weight:800;color:${col.main};margin-bottom:9px">Errori comuni</div>${errs(inf.e)}</div>`:''}
-      ${inf.ten?`<div style="margin-bottom:18px"><div style="font-size:13px;font-weight:800;color:${col.main};margin-bottom:9px">Per il tennis</div>
-        <div style="background:${col.light};border-radius:12px;padding:12px 14px;border:1.5px solid ${col.badge};font-size:13px;color:${col.text};line-height:1.6;font-style:italic">${E(inf.ten)}</div></div>`:''}
-      <div style="margin-bottom:18px"><div style="font-size:13px;font-weight:800;color:${col.main};margin-bottom:9px">Come progredire</div>
-        <div style="background:${col.light};border-radius:12px;padding:12px 14px;border:1.5px solid ${col.badge};font-size:13px;color:${col.text};line-height:1.6">Quando completi <b>tutte le serie</b> al massimo delle ripetizioni per <b>2 allenamenti di fila</b>, aumenta il peso di una tacca (~1-2,5 kg). Segna com&#39;&egrave; andata coi tasti &#9660; &#10003; &#9650; qui sotto.</div></div>
-      <div style="display:flex;gap:8px;margin-top:4px">
-        ${inf.d?`<div style="background:${col.light};border-radius:12px;padding:10px;border:1px solid ${col.badge};text-align:center;min-width:86px">
-          <div style="font-size:9px;color:#888;font-weight:700;letter-spacing:1.5px;text-transform:uppercase">Difficolta'</div>
-          <div style="font-size:14px;font-weight:800;color:${col.main};margin-top:2px">${E(inf.d)}</div></div>`:''}
-        <a href="https://www.youtube.com/results?search_query=${ytQ}" target="_blank"
-          style="flex:1;background:#cc0000;border-radius:12px;padding:10px 14px;text-decoration:none;color:white;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px">
-          Cerca su YouTube</a>
-      </div>
-    </div>
-  </div>
-</div>`;
-  document.getElementById('moverlay').addEventListener('click',e=>{if(e.target.id==='moverlay')closeModal();});
-  document.getElementById('btn-mclose').addEventListener('click',closeModal);
+  document.body.dataset.tab=tab;
+  $('#title').textContent='Scheda '+tab;$('#subtitle').textContent=PLAN[tab].sub;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
+  $('#list').innerHTML=PLAN[tab].g.map(g=>{
+    const cards=g.i.map(i=>card(tab+':'+i)).join('');
+    return(g.t?`<div class="sec"><h2>${g.t}</h2></div>`:'')+
+      (g.mob?'<p class="mob">Nelle pause sciogli dorso e spalle: <button data-act="mob">rotazioni e braccia al muro</button></p>':'')+
+      (g.pair?`<section class="group"><p>${g.pair}</p>${cards}</section>`:cards);
+  }).join('')+`<button class="big" data-act="reset">Reset e salva nello storico</button><p class="sub">Salva quello che hai spuntato e prepara la prossima volta</p>`;
+  progress();
 }
-function closeModal(){document.getElementById('modal-root').innerHTML='';}
+function progress(){const s=slotsOf(tab),d=s.filter(k=>S.done[k]).length;$('#count').textContent=`${d}/${s.length}`;$('#prog').style.width=d/s.length*100+'%'}
+function redraw(slot){const el=document.querySelector(`[data-slot="${slot}"]`);if(el)el.outerHTML=card(slot);progress()}
 
-// -- STORICO MODAL --
-function showHistoric(){
-  const hist=ls('gt_hist',[]);
-  const byTab={A:[],B:[],C:[]};
-  hist.forEach(h=>{if(byTab[h.tab])byTab[h.tab].push(h);});
-  const tabHtml=tab=>{
-    const col=COL[tab],rows=byTab[tab];
-    if(!rows.length)return`<div style="color:#bbb;font-style:italic;font-size:13px;padding:8px 0">Nessuna sessione registrata</div>`;
-    return rows.map(r=>`<div style="background:${col.light};border-radius:10px;padding:10px 14px;margin-bottom:8px;border:1px solid ${col.badge}">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-        <span style="font-weight:800;font-size:13px;color:${col.main}">${r.date}</span>
-        <span style="background:${col.main};color:white;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700">${r.done}/${r.total}</span>
-      </div>
-      ${Object.entries(r.weights||{}).map(([nm,w])=>`<div style="font-size:11px;color:${col.text};opacity:.8">- ${nm}: ${w} kg</div>`).join('')}
-    </div>`).join('');
-  };
-  document.getElementById('modal-root').innerHTML=`
-<div id="moverlay" style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:flex;align-items:flex-end;justify-content:center">
-  <div style="background:white;border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;padding-bottom:40px">
-    <div style="display:flex;justify-content:center;padding:14px 0 0"><div style="width:44px;height:4px;border-radius:99px;background:#ddd"></div></div>
-    <div style="padding:14px 20px;border-bottom:2px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-      <div style="font-size:20px;font-weight:900;color:#1a1a1a">Storico Sessioni</div>
-      <button id="btn-mclose" style="width:34px;height:34px;border-radius:50%;background:#f0f0f0;border:none;font-size:18px;color:#666">&#10005;</button>
-    </div>
-    <div style="padding:16px 20px">
-      ${['A','B','C'].map(t=>`
-        <div style="margin-bottom:20px">
-          <div style="font-size:12px;font-weight:900;color:${COL[t].main};letter-spacing:2px;text-transform:uppercase;margin-bottom:10px">
-            <span style="background:${COL[t].main};color:white;border-radius:6px;padding:2px 8px;margin-right:8px">${t}</span>${WK[t].label}
-          </div>
-          ${tabHtml(t)}
-        </div>`).join('')}
-      ${hist.length?`<button id="btn-clear-hist" style="width:100%;padding:10px;border:1.5px solid #fca5a5;background:#fee2e2;border-radius:10px;color:#b91c1c;font-weight:700;font-size:13px;margin-top:8px">Cancella tutto lo storico</button>`:''}
-    </div>
-  </div>
-</div>`;
-  document.getElementById('moverlay').addEventListener('click',e=>{if(e.target.id==='moverlay')closeModal();});
-  document.getElementById('btn-mclose').addEventListener('click',closeModal);
-  const clr=document.getElementById('btn-clear-hist');
-  if(clr)clr.addEventListener('click',()=>{lsSet('gt_hist',[]);closeModal();});
+// ---------------------------------------------------------------- MODIFICA DEI VALORI
+function nextW(cur,step,dir){
+  if(!cur)return dir>0?step:0;
+  const k=cur/step,near=Math.round(k);
+  const n=step===1?cur+dir:Math.abs(k-near)<.1?near+dir:dir>0?Math.ceil(k):Math.floor(k);
+  return Math.max(0,n*step);
 }
+function doStep(slot,f,i,dir){
+  const id=exOf(slot),x=EX[id],v=val(id);
+  if(f==='s'){v.s=Math.min(12,Math.max(1,v.s+dir));v.r=v.r.slice(0,v.s);while(v.r.length<v.s)v.r.push(v.r.at(-1))}
+  if(f==='r'){const d=dir*(x.u==='s'?5:1),g=n=>Math.min(999,Math.max(1,n+d));v.r=i===''?v.r.map(g):v.r.map((n,k)=>k==i?g(n):n)}
+  if(f==='w'){
+    const one=x.w==='pair'?oneSide(v.w):null;
+    if(x.w==='pair'&&v.w&&one===null)return toast('Peso diverso tra le due parti: scrivilo nel riquadro.');
+    const raw=nextW(x.w==='pair'?one||0:parseFloat(v.w)||0,x.st,dir),c=raw?String(+raw.toFixed(x.st===2.25?1:2)):''; // 20,25 si legge 20,3 come sulla macchina
+    v.w=c&&x.w==='pair'?c+'+'+c:c;S.rat[id]=null;put('rat',S.rat);
+  }
+  setVal(id,v);
+}
+function typed(inp){
+  const slot=inp.closest('[data-slot]').dataset.slot,id=exOf(slot),x=EX[id],v=val(id),f=inp.dataset.f,i=inp.dataset.i,t=inp.value.trim().replace(/,/g,'.');
+  if(f==='w'){
+    if(t&&!/^\d+(\.\d+)?(\+\d+(\.\d+)?)?$/.test(t))return;
+    v.w=!t||+t===0?'':x.w==='pair'&&!t.includes('+')?t+'+'+t:t;S.rat[id]=null;put('rat',S.rat);
+  }else{
+    const n=parseInt(t);if(!(n>0))return;
+    if(f==='s'){v.s=Math.min(12,n);v.r=v.r.slice(0,v.s);while(v.r.length<v.s)v.r.push(v.r.at(-1))}
+    else v.r=i===''?v.r.map(()=>Math.min(999,n)):v.r.map((o,k)=>k==i?Math.min(999,n):o);
+  }
+  setVal(id,v);
+}
+function paint(slot){ // aggiorna i numeri senza ridisegnare il pulsante che si sta tenendo premuto
+  const el=document.querySelector(`[data-slot="${slot}"]`),id=exOf(slot),v=val(id);if(!el)return;
+  el.querySelector('.sum').innerHTML=sumHtml(id);
+  el.querySelectorAll('.v').forEach(n=>{const{f,i}=n.dataset;n.value=f==='w'?shownW(id):f==='s'?v.s:v.r[i||0]});
+}
+let hold=0,held=false;
+const stopHold=()=>{clearTimeout(hold);hold=0};
+addEventListener('pointerdown',e=>{
+  held=false;stopHold();
+  const b=e.target.closest?.('.st');if(!b)return;
+  const slot=b.closest('[data-slot]').dataset.slot,go=()=>{held=true;doStep(slot,b.dataset.f,b.dataset.i,+b.dataset.step);paint(slot);hold=setTimeout(go,110)};
+  hold=setTimeout(go,450);
+});
+for(const n of['pointerup','pointercancel','scroll','blur'])addEventListener(n,stopHold);
+addEventListener('contextmenu',e=>{if(e.target.closest?.('.st'))e.preventDefault()});
 
-// -- INLINE EDITING --
-function editName(el,id){
-  const inp=document.createElement('input');
-  inp.value=getName(getEx(id));
-  const col=COL[ST.tab];
-  inp.style.cssText=`width:100%;font-size:14px;font-weight:700;font-family:Georgia,serif;border:1.5px solid ${col.main};border-radius:8px;padding:3px 8px;background:${col.light};outline:none;box-sizing:border-box`;
-  el.replaceWith(inp);inp.focus();inp.select();
-  function done(){ST.names[id]=inp.value.trim()||getName(getEx(id));save('names');render();}
-  inp.addEventListener('blur',done);
-  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){inp.removeEventListener('blur',done);done();}});
-}
-function editNote(el,id){
-  const ta=document.createElement('textarea');
-  ta.value=getNote(getEx(id));ta.rows=2;
-  const col=COL[ST.tab];
-  ta.style.cssText=`width:100%;font-size:11px;color:#444;font-style:italic;line-height:1.5;border:1px solid ${col.badge};border-radius:8px;padding:5px 8px;resize:none;font-family:Georgia,serif;background:${col.light};outline:none;box-sizing:border-box`;
-  el.replaceWith(ta);ta.focus();
-  function done(){ST.notes[id]=ta.value;save('notes');render();}
-  ta.addEventListener('blur',done);
-}
-
-// -- EVENTS --
-document.addEventListener('click',function(e){
+document.addEventListener('input',e=>{
   const t=e.target;
-  const tb=t.closest('.btn-tab');if(tb){ST.tab=tb.dataset.tab;save('tab');render();return;}
-  if(t.id==='btn-reset'||t.closest('#btn-reset')){if(!confirm('Reset sessione '+ST.tab+'?'))return;saveSession();allEx(ST.tab).forEach(ex=>{delete ST.chk[ex.id];});save('chk');render();return;}
-  if(t.id==='btn-hist'||t.closest('#btn-hist')){showHistoric();return;}
-  if(t.id==='btn-backup'||t.closest('#btn-backup')){exportData();return;}
-  if(t.id==='btn-restore'||t.closest('#btn-restore')){importData();return;}
-  const cb=t.closest('.btn-chk');if(cb){const id=cb.dataset.id;ST.chk[id]=!ST.chk[id];save('chk');render();return;}
-  const rb=t.closest('.btn-rat');if(rb){const{id,v}=rb.dataset;const n=parseInt(v);ST.rat[id]=(ST.rat[id]===n?null:n);save('rat');render();return;}
-  const ib=t.closest('.btn-info');if(ib){showModal(ib.dataset.id);return;}
-  if(t.id==='moverlay'){closeModal();return;}
-  const nm=t.closest('.nm');if(nm){editName(nm,nm.dataset.id);return;}
-  const nt=t.closest('.nt');if(nt){editNote(nt,nt.dataset.id);return;}
+  if(t.dataset.f){typed(t);const c=t.closest('[data-slot]');c.querySelector('.sum').innerHTML=sumHtml(exOf(c.dataset.slot))}
+  if(t.dataset.note){S.notes[t.dataset.note]=t.value;put('notes',S.notes)}
+  if(t.dataset.name){const v=t.value.trim();if(v&&v!==EX[t.dataset.name].n)S.names[t.dataset.name]=v;else delete S.names[t.dataset.name];put('names',S.names)}
 });
-document.addEventListener('input',function(e){
-  const inp=e.target.closest('.inp-w');
-  if(inp){ST.w[inp.dataset.id]=inp.value;save('w');}
+document.addEventListener('focusin',e=>{if(e.target.matches('.v'))e.target.select()});
+document.addEventListener('focusout',e=>{if(e.target.matches('.v'))paint(e.target.closest('[data-slot]').dataset.slot)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.v,.txt'))e.target.blur()});
+
+document.addEventListener('click',e=>{
+  const st=e.target.closest('.st');
+  if(st){const slot=st.closest('[data-slot]').dataset.slot;if(!held)doStep(slot,st.dataset.f,st.dataset.i,+st.dataset.step);held=false;
+    if(st.dataset.f==='s'){const sel=`[data-slot="${slot}"] .st[data-f=s][data-step="${st.dataset.step}"]`;redraw(slot);document.querySelector(sel)?.focus({preventScroll:true})}else paint(slot);return}
+  if(e.target.tagName==='DIALOG')return e.target.close();
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const slot=b.closest('[data-slot]')?.dataset.slot,id=slot&&exOf(slot);
+  ({
+    tab(){tab=b.dataset.t;S.open=null;render();scrollTo(0,0)},
+    chk(){if(S.done[slot])delete S.done[slot];else{S.done[slot]=Date.now();if(S.open===slot)S.open=null}put('done',S.done);redraw(slot)},
+    open(){const old=S.open;S.open=old===slot?null:slot;if(old&&old!==slot)redraw(old);redraw(slot)},
+    split(){const v=val(id);if(S.split[id]||!same(v.r)){S.split[id]=false;v.r=v.r.map(()=>v.r[0]);setVal(id,v)}else S.split[id]=true;redraw(slot)},
+    alt(){if(S.alt[slot])delete S.alt[slot];else S.alt[slot]=true;put('alt',S.alt);redraw(slot)},
+    rat(){const n=+b.dataset.n;S.rat[id]=S.rat[id]===n?null:n;put('rat',S.rat);redraw(slot)},
+    info(){info(id,EX[slot.slice(2)])},
+    mob:mobility,hist(){history_('s')},hseg(){history_(b.dataset.v)},menu,close(){b.closest('dialog').close()},
+    reset:resetSheet,save:saveSession,backup,restore,install,
+    del(){ask('Elimino questa seduta dallo storico?','Non si può annullare.','Elimina',()=>{const h=hist.filter(x=>x.ts!==+b.dataset.ts);if(put('hist',h)){hist=h;history_('s');render()}})},
+    yes(){$('#ask').close();onYes?.()},
+  })[b.dataset.act]?.();
 });
 
-// -- PWA SERVICE WORKER --
-if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js').catch(e=>console.log('SW:',e));
-  });
+// ---------------------------------------------------------------- FINESTRE
+function sheet(title,body){const d=$('#sheet');d.innerHTML=`<div class="head"><h2>${title}</h2><button class="x" data-act="close" aria-label="Chiudi">✕</button></div><div class="body">${body}</div>`;if(!d.open)d.showModal();d.scrollTop=0}
+let onYes=null;
+function ask(t,p,yes,fn){onYes=fn;const d=$('#ask');d.innerHTML=`<div class="head"><h2>${t}</h2></div><div class="body"><p>${p}</p><button class="big" data-act="yes">${yes}</button><button class="big alt" data-act="close">Annulla</button></div>`;d.showModal()}
+let tt=0;
+function toast(msg,label,act){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${label?`<button data-act="${act}">${label}</button>`:''}`;t.hidePopover?.();t.showPopover?.();clearTimeout(tt);tt=setTimeout(()=>t.hidePopover?.(),label?9000:4500)}
+const YT='<svg viewBox="0 0 30 21" aria-hidden="true"><rect width="30" height="21" rx="5" fill="#e00"/><path d="m12 6 8 4.5-8 4.5z" fill="#fff"/></svg>';
+const vids=(v,q)=>v.map(([k,c])=>`<a class="vid" href="https://www.youtube.com/watch?v=${k}" target="_blank" rel="noopener">${YT}<span>Guarda il video${c?`<small>${esc(c)}</small>`:''}</span></a>`).join('')+
+  `<a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q+' esecuzione corretta')}" target="_blank" rel="noopener">${YT}<span>Cerca altri video</span></a>`;
+const list=(tag,a)=>`<${tag}>${a.map(s=>`<li>${esc(s)}</li>`).join('')}</${tag}>`;
+function info(id,base){
+  const x=EX[id];
+  sheet(esc(nameOf(id)),`<p>Lavora: ${esc(x.m.toLowerCase())}</p>${x.tip?`<p><b>${esc(x.tip)}</b></p>`:''}
+   <h3>Come si fa</h3>${list('ol',x.d)}<h3>Da evitare</h3>${list('ul',x.e)}
+   ${x.t?`<h3>Per il tennis</h3><p>${esc(x.t)}</p>`:''}
+   ${x.w&&x.hi&&x.hi>x.lo?`<h3>Quando salire di peso</h3><p>Quando fai ${x.hi} ripetizioni in tutte le serie, prova il peso successivo e riparti da ${x.lo}.</p>`:''}
+   ${base.alt&&EX[base.alt]!==x?`<h3>Se è occupato</h3><p>${esc(nameOf(base.alt))}. Per usarlo tocca l’esercizio e scegli “Occupato?”.</p>`:''}
+   <h3>Video</h3>${vids(x.v||[],x.n)}`);
 }
-let deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault();deferredPrompt=e;
-  document.getElementById('install-banner').style.display='block';
-});
-document.getElementById('btn-install').addEventListener('click',()=>{
-  if(!deferredPrompt)return;
-  deferredPrompt.prompt();
-  deferredPrompt.userChoice.then(()=>{deferredPrompt=null;document.getElementById('install-banner').style.display='none';});
-});
-document.getElementById('btn-dismiss').addEventListener('click',()=>{document.getElementById('install-banner').style.display='none';});
-window.addEventListener('appinstalled',()=>{document.getElementById('install-banner').style.display='none';});
+function mobility(){
+  sheet('Nelle pause degli addominali',`<p>Un movimento per pausa, senza forzare. Non vanno spuntati.</p>
+   <h3>Rotazioni a quattro zampe</h3>${list('ol',['Mani sotto le spalle, ginocchia sotto le anche.','Infila un braccio sotto l’altro, finché la spalla scende verso terra.','Torna e apri lo stesso braccio verso il soffitto, seguendolo con lo sguardo. 6 per lato.'])}
+   ${vids([['aOFdI2oTTxU','Suzanne Semanson, in inglese']],'mobilità dorsale rotazioni quadrupedia')}
+   <h3>Braccia al muro</h3>${list('ol',['Schiena al muro, lombare ferma, braccia a candeliere.','Fai scorrere le braccia in alto, fin dove restano vicine al muro.','Scendi piano. 8 volte. Se la spalla fa male, fermati.'])}
+   ${vids([],'wall slide spalle al muro')}`);
+}
 
-// inject icon
-document.getElementById('install-icon').src=GYMICON;
-// -- INIT --
+// ---------------------------------------------------------------- RESET E STORICO
+function collect(){return slotsOf(tab).filter(s=>S.done[s]).map(slot=>{const id=exOf(slot),x=EX[id],v=val(id);return{id,n:nameOf(id),u:x.u,...(x.side&&{side:x.side}),r:v.r,w:x.w?v.w:''}})}
+const itemHtml=(i,c)=>`<div class="it"><span>${esc(i.n)}</span><b>${[i.r?esc(fmtR(i.r,i.u)):'',esc(fmtW(i.w))].filter(Boolean).join(' · ')||'fatto'}${chHtml(c,i.w)}</b></div>`;
+const iso=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+function resetSheet(){
+  const items=collect(),all=slotsOf(tab);
+  if(!items.length)return toast('Non hai spuntato nessun esercizio: non c’è niente da salvare.');
+  const when=Math.max(...all.map(s=>S.done[s]||0));
+  sheet('Salvo la scheda '+tab+'?',`<button class="big" data-act="save" style="margin-top:0">Salva e riparti</button>
+   <div class="f" style="margin:14px 0 6px"><label for="when">Giorno dell’allenamento</label><input class="txt" style="width:auto" type="date" id="when" value="${iso(when)}" max="${iso(Date.now())}"></div>
+   ${items.map(i=>itemHtml(i,change(i.id,i.w,Infinity))).join('')}
+   ${items.length<all.length?`<p class="off">Saltati: ${all.filter(s=>!S.done[s]).map(s=>esc(nameOf(exOf(s)))).join(', ')}</p>`:''}`);
+}
+function saveSession(){
+  const items=collect(),all=slotsOf(tab);if(!items.length)return;
+  const now=Date.now(),last=Math.max(...all.map(s=>S.done[s]||0)),pick=$('#when').value;
+  let ts=pick&&pick!==iso(last)?new Date(pick+'T12:00').getTime():last;
+  while(hist.some(h=>h.ts===ts))ts++;
+  const weights={};items.forEach(i=>{if(i.w)weights[i.n]=i.w});
+  const next=[{v:2,ts,resetTs:now,date:day(ts,{weekday:'short',day:'numeric',month:'short'}),tab,done:items.length,total:all.length,items,skipped:all.filter(s=>!S.done[s]).map(s=>nameOf(exOf(s))),weights},...hist].sort((a,b)=>b.ts-a.ts);
+  if(!put('hist',next))return; // le spunte restano se il salvataggio non riesce
+  hist=next;
+  all.forEach(s=>{delete S.done[s];delete S.alt[s]});put('done',S.done);put('alt',S.alt);
+  tab=tab==='A'?'B':'A';S.open=null;$('#sheet').close();render();scrollTo(0,0);
+  const since=hist.filter(h=>h.v===2&&h.resetTs>get('lastBackup',0)).length;
+  since>=8?toast(`Salvato. Hai ${since} sedute senza copia di riserva.`,'Fai la copia','backup'):toast(`Salvato nello storico. La prossima è la scheda ${tab}.`);
+}
+function history_(view){
+  let h=`<div class="seg"><button data-act="hseg" data-v="s" aria-pressed="${view==='s'}">Sedute</button><button data-act="hseg" data-v="e" aria-pressed="${view==='e'}">Esercizi</button></div>`;
+  if(!hist.length)h+='<p>Ancora nessuna seduta. La prima arriva col prossimo Reset.</p>';
+  else if(view==='s')h+=`<p class="off">${hist.length} sedute salvate, dalla più recente</p>`+hist.map(e=>{
+    const its=itemsOf(e),ch=its.map(i=>change(i.id,i.w,e.ts)),n=ch.filter(Boolean).length;
+    return`<details><summary><span class="k">${esc(e.tab)}</span><div><b>${day(e.ts)}</b>${n?`<small>${n===1?'1 peso cambiato':n+' pesi cambiati'}</small>`:''}</div><span class="n">${+e.done}/${+e.total}</span></summary>
+     ${its.map((i,k)=>itemHtml(i,ch[k])).join('')}
+     ${e.skipped?.length?`<p class="off">Saltati: ${e.skipped.map(esc).join(', ')}</p>`:''}
+     ${e.items?'':'<p class="off">La vecchia app salvava solo i pesi modificati, senza ripetizioni. La data è quella del Reset.</p>'}
+     <button class="link" data-act="del" data-ts="${+e.ts}">Elimina questa seduta</button></details>`}).join('');
+  else{
+    const by=new Map();
+    hist.forEach(e=>itemsOf(e).forEach(i=>{if(!by.has(i.id))by.set(i.id,[]);by.get(i.id).push([e,i])}));
+    h+=[...by].map(([id,rows])=>`<details><summary><div><b>${esc(EX[id]?nameOf(id):rows[0][1].n)}</b><small>${rows.length===1?'1 volta':rows.length+' volte'}</small></div><span class="n">${esc(fmtW(rows[0][1].w))}</span></summary>
+      ${rows.map(([e,i])=>itemHtml({...i,n:day(e.ts)},change(i.id,i.w,e.ts))).join('')}</details>`).join('');
+  }
+  sheet('Storico',h);
+}
+
+// ---------------------------------------------------------------- COPIA, RIPRISTINO, INSTALLAZIONE
+function backup(){
+  const data={_app:'gymtracker',_v:2,_exportedAt:new Date().toISOString()};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('gt_'))data[k]=localStorage.getItem(k)}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=`gymtracker-backup-${iso(Date.now())}.json`;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  put('lastBackup',Date.now());toast('Copia salvata nei Download.');
+}
+function restore(){
+  const f=document.createElement('input');f.type='file';f.accept='application/json,.json';
+  f.onchange=async()=>{
+    try{
+      const d=JSON.parse(await f.files[0].text()),keys=Object.keys(d).filter(k=>k.startsWith('gt_'));
+      const parse=k=>typeof d[k]==='string'?JSON.parse(d[k]):d[k],h=d.gt_hist===undefined?[]:parse('gt_hist');
+      if(!keys.length||!Array.isArray(h))throw 0;
+      keys.forEach(parse); // se una parte è rovinata ci si ferma prima di toccare i dati
+      ask('Ripristino questa copia?',`Contiene ${h.length} sedute. Si aggiungono a quelle già nel telefono, senza doppioni.`,'Ripristina',()=>applyBackup(d,keys,h));
+    }catch{toast('Questo file non è una copia di GymTracker, o è rovinato.')}
+  };
+  f.click();
+}
+function applyBackup(d,keys,h){
+  const seen=new Set(),merged=[...hist,...h].filter(e=>e&&e.ts&&!seen.has(e.ts)&&seen.add(e.ts)).sort((a,b)=>b.ts-a.ts);
+  if(!put('hist',merged))return;
+  // Pesi e note della copia valgono solo se nel telefono non c'è già qualcosa di più nuovo
+  const newer=hist.some(e=>e.v===2&&(e.resetTs||e.ts)>Date.parse(d._exportedAt||0));
+  if(!newer){
+    for(const k of['vals','schema','notes','names','rat'])localStorage.removeItem('gt_'+k);
+    keys.filter(k=>k!=='gt_hist').forEach(k=>localStorage.setItem(k,typeof d[k]==='string'?d[k]:JSON.stringify(d[k])));
+  }
+  location.reload();
+}
+let prompt_=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
+addEventListener('appinstalled',()=>{prompt_=null;toast('App installata.')});
+async function install(){if(!prompt_)return;prompt_.prompt();await prompt_.userChoice;prompt_=null;menu()}
+async function menu(){
+  let real=false;try{real=(await navigator.getInstalledRelatedApps?.()||[]).length>0}catch{}
+  const inApp=matchMedia('(display-mode: standalone)').matches,b=get('lastBackup',0);
+  const st=real?'<p><b>Installata come app vera.</b> Se dopo un aggiornamento l’icona sparisce dalla Home, l’app è ancora nel telefono: scorri verso l’alto, cerca “Gym”, tieni premuta l’icona e scegli “Aggiungi a Home”.</p>'
+   :prompt_?'<button class="big" data-act="install" style="margin-top:0">Installa l’app</button>'
+   :inApp?'<p>Aperta dall’icona, ma da qui non riesco a confermare che sia un’app vera. Controlla in Impostazioni, App: se GymTracker non c’è, è solo un collegamento. In quel caso togli l’icona, apri la pagina con Chrome, menu ⋮, “Installa app”.</p>'
+   :'<p>Apri questa pagina con Chrome, tocca il menu ⋮ e scegli “Installa app”. Se vedi due opzioni, scegli “Installa” e non “Crea scorciatoia”.</p>';
+  sheet('Altro',`<h3 style="margin-top:4px">Copia dello storico</h3><p>Lo storico vive solo in questo telefono. Ogni tanto salvane una copia.</p><p class="off">${b?'Ultima copia: '+day(b):'Da questa versione non hai ancora fatto copie'}</p>
+   <button class="big" data-act="backup" style="margin-top:4px">Salva una copia</button><button class="big alt" data-act="restore">Ripristina una copia</button>
+   <h3>Installazione</h3>${st}`);
+}
+if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+navigator.storage?.persist?.().catch(()=>{}); // chiede al browser di non svuotare i dati quando manca spazio
 render();
 </script>
 </body>
